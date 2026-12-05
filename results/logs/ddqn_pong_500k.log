@@ -1,0 +1,31 @@
+A.L.E: Arcade Learning Environment (version 0.12.1+8a8fafb)
+[Powered by Stella]
+Reanudando desde el paso 250000 (217 episodios)
+paso   254324 | episodio   220 | retorno medio (últimos 10)    -18.2 | ε 0.020
+paso   271940 | episodio   230 | retorno medio (últimos 10)    -17.8 | ε 0.020
+  checkpoint en el paso 275000 -> checkpoints/ddqn_pong_0.pt
+paso   290396 | episodio   240 | retorno medio (últimos 10)    -17.5 | ε 0.020
+  checkpoint en el paso 300000 -> checkpoints/ddqn_pong_0.pt
+paso   309481 | episodio   250 | retorno medio (últimos 10)    -17.3 | ε 0.020
+  checkpoint en el paso 325000 -> checkpoints/ddqn_pong_0.pt
+paso   328082 | episodio   260 | retorno medio (últimos 10)    -17.5 | ε 0.020
+paso   347751 | episodio   270 | retorno medio (últimos 10)    -17.3 | ε 0.020
+  checkpoint en el paso 350000 -> checkpoints/ddqn_pong_0.pt
+paso   363815 | episodio   280 | retorno medio (últimos 10)    -18.2 | ε 0.020
+  checkpoint en el paso 375000 -> checkpoints/ddqn_pong_0.pt
+paso   382546 | episodio   290 | retorno medio (últimos 10)    -16.9 | ε 0.020
+  checkpoint en el paso 400000 -> checkpoints/ddqn_pong_0.pt
+paso   403232 | episodio   300 | retorno medio (últimos 10)    -17.6 | ε 0.020
+  checkpoint en el paso 425000 -> checkpoints/ddqn_pong_0.pt
+paso   425926 | episodio   310 | retorno medio (últimos 10)    -16.4 | ε 0.020
+  checkpoint en el paso 450000 -> checkpoints/ddqn_pong_0.pt
+paso   450230 | episodio   320 | retorno medio (últimos 10)    -13.0 | ε 0.020
+paso   471015 | episodio   330 | retorno medio (últimos 10)    -17.4 | ε 0.020
+  checkpoint en el paso 475000 -> checkpoints/ddqn_pong_0.pt
+paso   493197 | episodio   340 | retorno medio (últimos 10)    -16.3 | ε 0.020
+  checkpoint en el paso 500000 -> checkpoints/ddqn_pong_0.pt
+Entrenamiento terminado en 0.8 h
+Evaluación greedy (5 episodios): -15.8 ± 2.5
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/gymnasium/wrappers/rendering.py:298: UserWarning: [33mWARN: Overwriting existing videos at /Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/videos folder (try specifying a different `video_folder` for the `RecordVideo` wrapper if this is not desired)[0m
+  logger.warn(
+Vídeo guardado en videos/ (puntuación -20)

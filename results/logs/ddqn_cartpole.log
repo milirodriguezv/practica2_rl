@@ -1,0 +1,44 @@
+paso     1383 | episodio    50 | retorno medio (últimos 50)     27.7 | ε 0.869
+paso     2558 | episodio   100 | retorno medio (últimos 50)     23.5 | ε 0.757
+paso     4483 | episodio   150 | retorno medio (últimos 50)     38.5 | ε 0.574
+paso    10024 | episodio   200 | retorno medio (últimos 50)    110.8 | ε 0.050
+paso    16479 | episodio   250 | retorno medio (últimos 50)    129.1 | ε 0.050
+paso    25608 | episodio   300 | retorno medio (últimos 50)    182.6 | ε 0.050
+paso    32942 | episodio   350 | retorno medio (últimos 50)    146.7 | ε 0.050
+paso    39966 | episodio   400 | retorno medio (últimos 50)    140.5 | ε 0.050
+paso    48445 | episodio   450 | retorno medio (últimos 50)    169.6 | ε 0.050
+paso    63928 | episodio   500 | retorno medio (últimos 50)    309.7 | ε 0.050
+paso    85090 | episodio   550 | retorno medio (últimos 50)    423.2 | ε 0.050
+[ddqn cartpole semilla 0] 53 s | evaluación greedy: 500.0 ± 0.0 | guardado en results/ddqn_cartpole_0.npz
+paso     1080 | episodio    50 | retorno medio (últimos 50)     21.6 | ε 0.897
+paso     2091 | episodio   100 | retorno medio (últimos 50)     20.2 | ε 0.801
+paso     3263 | episodio   150 | retorno medio (últimos 50)     23.4 | ε 0.690
+paso     6752 | episodio   200 | retorno medio (últimos 50)     69.8 | ε 0.359
+paso    14316 | episodio   250 | retorno medio (últimos 50)    151.3 | ε 0.050
+paso    22063 | episodio   300 | retorno medio (últimos 50)    154.9 | ε 0.050
+paso    27554 | episodio   350 | retorno medio (últimos 50)    109.8 | ε 0.050
+paso    32993 | episodio   400 | retorno medio (últimos 50)    108.8 | ε 0.050
+paso    38180 | episodio   450 | retorno medio (últimos 50)    103.7 | ε 0.050
+paso    43948 | episodio   500 | retorno medio (últimos 50)    115.4 | ε 0.050
+paso    51980 | episodio   550 | retorno medio (últimos 50)    160.6 | ε 0.050
+paso    70645 | episodio   600 | retorno medio (últimos 50)    373.3 | ε 0.050
+paso    82410 | episodio   650 | retorno medio (últimos 50)    235.3 | ε 0.050
+paso    86066 | episodio   700 | retorno medio (últimos 50)     73.1 | ε 0.050
+paso    89406 | episodio   750 | retorno medio (últimos 50)     66.8 | ε 0.050
+paso    90322 | episodio   800 | retorno medio (últimos 50)     18.3 | ε 0.050
+paso    91818 | episodio   850 | retorno medio (últimos 50)     29.9 | ε 0.050
+[ddqn cartpole semilla 1] 52 s | evaluación greedy: 500.0 ± 0.0 | guardado en results/ddqn_cartpole_1.npz
+paso     1041 | episodio    50 | retorno medio (últimos 50)     20.8 | ε 0.901
+paso     2131 | episodio   100 | retorno medio (últimos 50)     21.8 | ε 0.798
+paso     3961 | episodio   150 | retorno medio (últimos 50)     36.6 | ε 0.624
+paso     9063 | episodio   200 | retorno medio (últimos 50)    102.0 | ε 0.139
+paso    15428 | episodio   250 | retorno medio (últimos 50)    127.3 | ε 0.050
+paso    21357 | episodio   300 | retorno medio (últimos 50)    118.6 | ε 0.050
+paso    27498 | episodio   350 | retorno medio (últimos 50)    122.8 | ε 0.050
+paso    33601 | episodio   400 | retorno medio (últimos 50)    122.1 | ε 0.050
+paso    42181 | episodio   450 | retorno medio (últimos 50)    171.6 | ε 0.050
+paso    50966 | episodio   500 | retorno medio (últimos 50)    175.7 | ε 0.050
+paso    64253 | episodio   550 | retorno medio (últimos 50)    265.7 | ε 0.050
+paso    83359 | episodio   600 | retorno medio (últimos 50)    382.1 | ε 0.050
+paso    98226 | episodio   650 | retorno medio (últimos 50)    297.3 | ε 0.050
+[ddqn cartpole semilla 2] 50 s | evaluación greedy: 434.5 ± 124.0 | guardado en results/ddqn_cartpole_2.npz

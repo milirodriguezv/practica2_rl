@@ -1,0 +1,38 @@
+A.L.E: Arcade Learning Environment (version 0.12.1+8a8fafb)
+[Powered by Stella]
+paso     9571 | episodio    10 | retorno medio (últimos 10)    -20.5 | ε 0.906
+paso    18647 | episodio    20 | retorno medio (últimos 10)    -20.5 | ε 0.817
+  checkpoint en el paso 25000 -> checkpoints/ddqn_pong_0.pt
+paso    27486 | episodio    30 | retorno medio (últimos 10)    -20.4 | ε 0.731
+paso    36571 | episodio    40 | retorno medio (últimos 10)    -20.2 | ε 0.642
+paso    45589 | episodio    50 | retorno medio (últimos 10)    -20.3 | ε 0.553
+  checkpoint en el paso 50000 -> checkpoints/ddqn_pong_0.pt
+paso    54335 | episodio    60 | retorno medio (últimos 10)    -20.3 | ε 0.468
+paso    63525 | episodio    70 | retorno medio (últimos 10)    -19.8 | ε 0.377
+paso    72571 | episodio    80 | retorno medio (últimos 10)    -20.0 | ε 0.289
+  checkpoint en el paso 75000 -> checkpoints/ddqn_pong_0.pt
+paso    81288 | episodio    90 | retorno medio (últimos 10)    -20.3 | ε 0.203
+paso    89742 | episodio   100 | retorno medio (últimos 10)    -20.7 | ε 0.121
+paso    99153 | episodio   110 | retorno medio (últimos 10)    -20.8 | ε 0.028
+  checkpoint en el paso 100000 -> checkpoints/ddqn_pong_0.pt
+paso   111507 | episodio   120 | retorno medio (últimos 10)    -19.7 | ε 0.020
+paso   123324 | episodio   130 | retorno medio (últimos 10)    -19.5 | ε 0.020
+  checkpoint en el paso 125000 -> checkpoints/ddqn_pong_0.pt
+paso   134949 | episodio   140 | retorno medio (últimos 10)    -19.1 | ε 0.020
+paso   147343 | episodio   150 | retorno medio (últimos 10)    -19.5 | ε 0.020
+  checkpoint en el paso 150000 -> checkpoints/ddqn_pong_0.pt
+paso   159244 | episodio   160 | retorno medio (últimos 10)    -19.6 | ε 0.020
+paso   172636 | episodio   170 | retorno medio (últimos 10)    -20.1 | ε 0.020
+  checkpoint en el paso 175000 -> checkpoints/ddqn_pong_0.pt
+paso   187955 | episodio   180 | retorno medio (últimos 10)    -19.4 | ε 0.020
+  checkpoint en el paso 200000 -> checkpoints/ddqn_pong_0.pt
+paso   203498 | episodio   190 | retorno medio (últimos 10)    -19.0 | ε 0.020
+paso   219694 | episodio   200 | retorno medio (últimos 10)    -19.4 | ε 0.020
+  checkpoint en el paso 225000 -> checkpoints/ddqn_pong_0.pt
+paso   236835 | episodio   210 | retorno medio (últimos 10)    -18.4 | ε 0.020
+  checkpoint en el paso 250000 -> checkpoints/ddqn_pong_0.pt
+Entrenamiento terminado en 0.8 h
+Evaluación greedy (5 episodios): -17.8 ± 0.7
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/gymnasium/wrappers/rendering.py:298: UserWarning: [33mWARN: Overwriting existing videos at /Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/videos folder (try specifying a different `video_folder` for the `RecordVideo` wrapper if this is not desired)[0m
+  logger.warn(
+Vídeo guardado en videos/ (puntuación -19)

@@ -1,0 +1,42 @@
+A.L.E: Arcade Learning Environment (version 0.12.1+8a8fafb)
+[Powered by Stella]
+paso     9571 | episodio    10 | retorno medio (últimos 10)    -20.5 | ε 0.906
+paso    18199 | episodio    20 | retorno medio (últimos 10)    -20.7 | ε 0.822
+  checkpoint en el paso 25000 -> checkpoints/dqn_pong_0.pt
+paso    27055 | episodio    30 | retorno medio (últimos 10)    -20.1 | ε 0.735
+paso    35790 | episodio    40 | retorno medio (últimos 10)    -20.4 | ε 0.649
+paso    44486 | episodio    50 | retorno medio (últimos 10)    -20.5 | ε 0.564
+  checkpoint en el paso 50000 -> checkpoints/dqn_pong_0.pt
+paso    53883 | episodio    60 | retorno medio (últimos 10)    -20.0 | ε 0.472
+paso    62550 | episodio    70 | retorno medio (últimos 10)    -20.6 | ε 0.387
+paso    71270 | episodio    80 | retorno medio (últimos 10)    -20.5 | ε 0.302
+  checkpoint en el paso 75000 -> checkpoints/dqn_pong_0.pt
+paso    79660 | episodio    90 | retorno medio (últimos 10)    -20.6 | ε 0.219
+paso    88123 | episodio   100 | retorno medio (últimos 10)    -20.6 | ε 0.136
+paso    96845 | episodio   110 | retorno medio (últimos 10)    -20.8 | ε 0.051
+  checkpoint en el paso 100000 -> checkpoints/dqn_pong_0.pt
+paso   104763 | episodio   120 | retorno medio (últimos 10)    -21.0 | ε 0.020
+paso   113323 | episodio   130 | retorno medio (últimos 10)    -21.0 | ε 0.020
+paso   122068 | episodio   140 | retorno medio (últimos 10)    -20.8 | ε 0.020
+  checkpoint en el paso 125000 -> checkpoints/dqn_pong_0.pt
+paso   130490 | episodio   150 | retorno medio (últimos 10)    -21.0 | ε 0.020
+paso   139168 | episodio   160 | retorno medio (últimos 10)    -20.7 | ε 0.020
+paso   148150 | episodio   170 | retorno medio (últimos 10)    -20.9 | ε 0.020
+  checkpoint en el paso 150000 -> checkpoints/dqn_pong_0.pt
+paso   157434 | episodio   180 | retorno medio (últimos 10)    -20.3 | ε 0.020
+paso   165987 | episodio   190 | retorno medio (últimos 10)    -20.8 | ε 0.020
+paso   174558 | episodio   200 | retorno medio (últimos 10)    -21.0 | ε 0.020
+  checkpoint en el paso 175000 -> checkpoints/dqn_pong_0.pt
+paso   184013 | episodio   210 | retorno medio (últimos 10)    -20.4 | ε 0.020
+paso   193382 | episodio   220 | retorno medio (últimos 10)    -20.5 | ε 0.020
+  checkpoint en el paso 200000 -> checkpoints/dqn_pong_0.pt
+paso   202154 | episodio   230 | retorno medio (últimos 10)    -20.5 | ε 0.020
+paso   211555 | episodio   240 | retorno medio (últimos 10)    -20.3 | ε 0.020
+paso   221014 | episodio   250 | retorno medio (últimos 10)    -20.2 | ε 0.020
+  checkpoint en el paso 225000 -> checkpoints/dqn_pong_0.pt
+paso   230693 | episodio   260 | retorno medio (últimos 10)    -20.3 | ε 0.020
+paso   241789 | episodio   270 | retorno medio (últimos 10)    -19.8 | ε 0.020
+  checkpoint en el paso 250000 -> checkpoints/dqn_pong_0.pt
+Entrenamiento terminado en 0.7 h
+Evaluación greedy (5 episodios): -19.6 ± 1.0
+Vídeo guardado en videos/ (puntuación -18)
