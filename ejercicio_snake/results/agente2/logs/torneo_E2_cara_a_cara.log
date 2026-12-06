@@ -1,0 +1,11 @@
+g1:ens:e2_desde_d2 vs g1:ens:d2_fruta | gana  46.6 % | empate   1.0 % | pierde  52.4 % | frutas 11.1 / 11.2 | pasos 120.8 | 190.8 s
+                causas: {'empate por tiempo': 10, 'gana por choque': 425, 'gana por tiempo': 41, 'pierde por choque': 487, 'pierde por choque simultáneo': 3, 'pierde por tiempo': 34}
+g1:ens:e2_desde_d2 vs b3           | gana  61.3 % | empate   0.5 % | pierde  38.2 % | frutas 10.6 / 10.6 | pasos 107.3 | 119.4 s
+                causas: {'empate por choque simultáneo': 2, 'empate por tiempo': 3, 'gana por choque': 601, 'gana por choque simultáneo': 1, 'gana por tiempo': 11, 'pierde por choque': 377, 'pierde por tiempo': 5}
+g1:ens:d2_fruta vs b3           | gana  68.2 % | empate   0.1 % | pierde  31.7 % | frutas 10.4 / 10.1 | pasos 104.0 |  92.9 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 676, 'gana por tiempo': 6, 'pierde por choque': 311, 'pierde por choque simultáneo': 2, 'pierde por tiempo': 4}
+
+Ranking (victorias):
+  g1:ens:d2_fruta: 1206
+  g1:ens:e2_desde_d2: 1079
+            b3: 699

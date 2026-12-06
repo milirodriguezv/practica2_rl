@@ -1,0 +1,99 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 91.5,
+  "pct_pierde": 0.0,
+  "pct_empate": 8.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 17,
+   "gana por choque": 183
+  },
+  "frutas_a": 1.26,
+  "frutas_b": 1.855,
+  "pasos_medios": 14.04
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 57.0,
+  "pct_pierde": 29.5,
+  "pct_empate": 13.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 26,
+   "empate por tiempo": 1,
+   "gana por choque": 114,
+   "pierde por choque": 58,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 5.635,
+  "frutas_b": 6.88,
+  "pasos_medios": 62.885
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 53.0,
+  "pct_pierde": 43.0,
+  "pct_empate": 4.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 1,
+   "empate por tiempo": 7,
+   "gana por choque": 101,
+   "gana por tiempo": 5,
+   "pierde por choque": 82,
+   "pierde por tiempo": 4
+  },
+  "frutas_a": 9.355,
+  "frutas_b": 8.155,
+  "pasos_medios": 114.5
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 67.5,
+  "pct_pierde": 18.0,
+  "pct_empate": 14.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 25,
+   "empate por tiempo": 4,
+   "gana por choque": 123,
+   "gana por tiempo": 12,
+   "pierde por choque": 36
+  },
+  "frutas_a": 4.45,
+  "frutas_b": 0.75,
+  "pasos_medios": 66.73
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 49.5,
+  "pct_pierde": 47.0,
+  "pct_empate": 3.5,
+  "causas": {
+   "empate por tiempo": 7,
+   "gana por choque": 98,
+   "gana por tiempo": 1,
+   "pierde por choque": 92,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 9.555,
+  "frutas_b": 10.59,
+  "pasos_medios": 112.745
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 79.5,
+  "pct_pierde": 20.0,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por tiempo": 1,
+   "gana por choque": 141,
+   "gana por tiempo": 18,
+   "pierde por choque": 39,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 5.905,
+  "frutas_b": 0.965,
+  "pasos_medios": 82.81
+ },
+ "pct_gana_medio": 67.25,
+ "pct_gana_medio_ref": 64.5
+}

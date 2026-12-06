@@ -8,6 +8,7 @@ Uso desde la terminal:
     python3 ejercicio_snake/agente2/train.py --exp c_base --seed 0
     python3 ejercicio_snake/agente2/train.py --exp prueba --seed 0 --steps 2000 --n-partidas 20 --dir /tmp/x
     python3 ejercicio_snake/agente2/train.py --exp c_base --seed 0 --solo-evaluar
+    python3 ejercicio_snake/agente2/train.py --exp e1_hibrida --seed 0 --red hibrida ...   # fase E (CNN + MLP)
 
 Por cada ejecución guarda (en results/agente2/ y checkpoints/agente2/; con --dir, en {dir}/...):
     {exp}_{seed}.npz          curva de entrenamiento (returns, steps, q0, disc_returns)
@@ -31,10 +32,11 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio
 sys.path.insert(0, RAIZ)
 
 from utils.rutas import checkpoints, resultados   # también añade ejercicio_dqn/ al path
-from dqn import QNetwork, device, train_dqn
+from dqn import CompactReplayBuffer, QNetwork, ReplayBuffer, device, train_dqn
 from agente2.agentes import AGENTES, analizar_acciones, filtro_g
 from agente2.duelo import DuelEnv
 from agente2.features_duelo import N_FEATURES_DUELO, features_duelo
+from agente2.red_hibrida import N_FEATURES_HIBRIDAS, RedHibrida, desde_mlp, features_hibridas
 from agente2.torneo import enfrentar
 
 # Mismos hiperparámetros que el agente 1 (f3_ddqn), Double DQN
@@ -44,6 +46,15 @@ HP_BASE = dict(total_steps=200_000, lr=5e-4, gamma=0.99, buffer_size=100_000, ba
 RIVALES_BASE = ["b2", "b3"]          # compañeros de entrenamiento de c_base: uno al azar en cada partida
 GRUPO_EVAL = ["b0", "b1", "b4", "red:c_base_0"]   # nunca vistos al entrenar en la fase D: la métrica
 GRUPO_REF = ["b3", "red:c_base_2"]                # vistos (o de la familia de c_base): referencia
+
+# Tipos de red (fase E): características que recibe, cuántas son, cómo se construye y qué buffer usa.
+# La híbrida usa el buffer compacto (cada observación se guarda una vez): 0,55 GB por semilla en vez de 1,1.
+TIPOS_RED = {
+    "mlp": dict(features=features_duelo, n=N_FEATURES_DUELO,
+                crear=lambda hidden: QNetwork(N_FEATURES_DUELO, 3, hidden), buffer=ReplayBuffer),
+    "hibrida": dict(features=features_hibridas, n=N_FEATURES_HIBRIDAS,
+                    crear=lambda hidden: RedHibrida(hidden), buffer=CompactReplayBuffer),
+}
 
 
 def carpetas(carpeta=None):
@@ -55,12 +66,14 @@ def carpetas(carpeta=None):
 
 def agente_desde_redes(redes):
     """Agente del duelo con la firma interna agente(obs, yo): características -> media de Q de las
-    redes -> acción con mayor Q (greedy, determinista). Con una sola red, el agente normal."""
+    redes -> acción con mayor Q (greedy, determinista). Con una sola red, el agente normal.
+    Las características dependen del tipo de red (red.tipo, que pone cargar_redes)."""
+    features = features_de(redes)
     for red in redes:
         red.eval()
 
     def agente(obs, yo):
-        x = torch.as_tensor(features_duelo(obs, yo), device=device).unsqueeze(0)
+        x = torch.as_tensor(features(obs, yo), device=device).unsqueeze(0)
         with torch.no_grad():
             q = sum(red(x)[0] for red in redes) / len(redes)
         return int(q.argmax())
@@ -68,26 +81,37 @@ def agente_desde_redes(redes):
     return agente
 
 
+def features_de(redes):
+    """Función de características de un grupo de redes. No se pueden mezclar tipos en un ensamble."""
+    tipos = {red.tipo for red in redes}
+    assert len(tipos) == 1, f"ensamble con redes de tipos distintos: {tipos}"
+    return TIPOS_RED[tipos.pop()]["features"]
+
+
 def cargar_redes(nombres, carpeta=None):
-    """QNetwork entrenadas a partir de sus nombres ({exp}_{seed})."""
+    """Redes entrenadas a partir de sus nombres ({exp}_{seed}). El tipo ("mlp" o "hibrida") se lee del
+    .json de la ejecución (las antiguas no lo tienen: son "mlp") y se guarda en red.tipo."""
     dir_res, dir_ckpt = carpetas(carpeta)
     redes = []
     for nombre in nombres:
         with open(os.path.join(dir_res, f"{nombre}.json")) as f:
             config = json.load(f)
-        red = QNetwork(N_FEATURES_DUELO, 3, config["hidden"]).to(device)
+        tipo = config.get("red", "mlp")
+        red = TIPOS_RED[tipo]["crear"](config["hidden"]).to(device)
         red.load_state_dict(torch.load(os.path.join(dir_ckpt, f"{nombre}.pt"), map_location=device))
+        red.tipo = tipo
         redes.append(red)
     return redes
 
 
 def agente_g1(redes):
     """Como agente_desde_redes, pero con el filtro de seguridad G1 (agentes.filtro_g sin espacio) encima."""
+    features = features_de(redes)
     for red in redes:
         red.eval()
 
     def agente(obs, yo):
-        x = torch.as_tensor(features_duelo(obs, yo), device=device).unsqueeze(0)
+        x = torch.as_tensor(features(obs, yo), device=device).unsqueeze(0)
         with torch.no_grad():
             q = (sum(red(x)[0] for red in redes) / len(redes)).cpu().numpy()
         acciones, ctx = analizar_acciones(obs, yo)
@@ -125,7 +149,7 @@ def evaluar(agente, n_partidas=200):
 
 
 def run(exp, seed, hp=None, double=True, hidden=128, rivales=None, recompensa=None, n_partidas=200, carpeta=None,
-        log_every=200):
+        log_every=200, red="mlp", desde=None):
     """Entrena una semilla, guarda curva, configuración y pesos, y la evalúa. Devuelve (history, eval)."""
     hp = {**HP_BASE, **(hp or {})}
     rivales = rivales or RIVALES_BASE
@@ -138,17 +162,33 @@ def run(exp, seed, hp=None, double=True, hidden=128, rivales=None, recompensa=No
     nombre = f"{exp}_{seed}"
 
     # 1. Entrenar
-    env = DuelEnv([agente_por_nombre(r) for r in rivales], features_duelo, N_FEATURES_DUELO, recompensa=recompensa)
+    tipo = TIPOS_RED[red]
+    env = DuelEnv([agente_por_nombre(r) for r in rivales], tipo["features"], tipo["n"], recompensa=recompensa)
+
+    # Warm start (E2): la híbrida arranca con la MLP {desde}_{seed} copiada (red_hibrida.desde_mlp)
+    origen = None
+    if desde is not None:
+        assert red == "hibrida", "--desde solo tiene sentido con --red hibrida"
+        origen = f"{desde}_{seed}"
+        mlp = cargar_redes([origen])[0].cpu()
+
+        def crear():
+            return desde_mlp(tipo["crear"](hidden), mlp)
+    else:
+        def crear():
+            return tipo["crear"](hidden)
+
     t = time.time()
-    history, q_net = train_dqn(env, lambda: QNetwork(N_FEATURES_DUELO, 3, hidden), double=double, seed=seed,
-                               log_every=log_every, **hp)
+    history, q_net = train_dqn(env, crear, double=double, seed=seed,
+                               buffer_cls=tipo["buffer"], log_every=log_every, **hp)
+    q_net.tipo = red
     t_train = time.time() - t
     print(f"[{nombre}] entrenamiento: {t_train / 60:.1f} min, {len(history['returns'])} partidas")
 
     # 2. Guardar curva, configuración y pesos
     np.savez(os.path.join(dir_res, f"{nombre}.npz"), **history)
     config = dict(exp=exp, seed=seed, hp=hp, double=double, hidden=hidden, rivales=rivales, recompensa=recompensa,
-                  n_features=N_FEATURES_DUELO, minutos_entrenamiento=t_train / 60)
+                  red=red, desde=origen, n_features=tipo["n"], minutos_entrenamiento=t_train / 60)
     with open(os.path.join(dir_res, f"{nombre}.json"), "w") as f:
         json.dump(config, f, indent=1)
     torch.save(q_net.state_dict(), os.path.join(dir_ckpt, f"{nombre}.pt"))
@@ -172,6 +212,8 @@ if __name__ == "__main__":
     p.add_argument("--hp", type=json.loads, default=None, help="cambios sobre HP_BASE, en JSON")
     p.add_argument("--recompensa", type=json.loads, default=None,
                    help='añadidos de la fase D, p. ej. \'{"coef_fruta": 0.1}\' o \'{"coef_largo": 0.1}\'')
+    p.add_argument("--red", choices=list(TIPOS_RED), default="mlp", help="mlp (31 características) o hibrida (CNN + MLP, fase E)")
+    p.add_argument("--desde", default=None, help="warm start (E2): experimento MLP del que arranca, p. ej. d2_fruta")
     p.add_argument("--n-partidas", type=int, default=200)
     p.add_argument("--dir", default=None, help="carpeta de salida (para pruebas rápidas)")
     p.add_argument("--solo-evaluar", action="store_true", help="no entrena: evalúa el checkpoint {exp}_{seed}")
@@ -184,4 +226,4 @@ if __name__ == "__main__":
     if a.steps < HP_BASE["learning_starts"] * 2:          # prueba rápida: que llegue a entrenar
         hp.update(learning_starts=500, eps_decay_steps=a.steps // 2)
     run(a.exp, a.seed, hp=hp, double=not a.dqn, rivales=a.rivales.split(","), recompensa=a.recompensa,
-        n_partidas=a.n_partidas, carpeta=a.dir)
+        n_partidas=a.n_partidas, carpeta=a.dir, red=a.red, desde=a.desde)
