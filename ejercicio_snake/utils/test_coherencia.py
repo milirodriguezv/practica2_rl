@@ -10,7 +10,8 @@ Lanzarlo SIEMPRE antes de entregar y después de cada exportación.
   3. Agente 2, en observaciones de duelos reales en 8x8 y para las dos serpientes: las 31 características
      de la entrega = las de agente2/features_duelo.py; los pesos a2_* = sus checkpoints (como en 2); y
      snake_agent_2(obs, yo) elige la misma acción que AGENTE_2_ENTREGA en PyTorch. La llamada con dos
-     argumentos es la del ejemplo del notebook.
+     argumentos es la del ejemplo del notebook. Se borra la memoria antes de cada llamada: así se compara la
+     política sin memoria (el anti-bucle solo cambia la acción cuando una situación se repite en una partida).
   4. Protección: con la observación FINAL de un duelo (una serpiente muerta, longitud 0) snake_agent_2
      devuelve un int sin pasar por el try/except; y al terminar todas las pruebas snake_agents.ERRORES = 0
      (la protección no ha tenido que actuar en ningún caso normal).
@@ -129,7 +130,11 @@ def test_agente_2(lista):
     ok &= test_pesos(np.stack([snake_agents.features_duelo(o, yo) for o, yo in pares]), agente=2)
     # Acciones
     referencia = agente_por_nombre(AGENTE_2_ENTREGA)
-    iguales = sum(snake_agents.snake_agent_2(o, yo) == referencia(o, yo) for o, yo in pares)
+    def sin_memoria(o, yo):
+        snake_agents.reiniciar_memoria()      # la política sin memoria (sin anti-bucle) = la referencia
+        return snake_agents.snake_agent_2(o, yo)
+
+    iguales = sum(sin_memoria(o, yo) == referencia(o, yo) for o, yo in pares)
     tipos_ok = all(type(snake_agents.snake_agent_2(o, yo)) is int for o, yo in pares[:100])
     print(f"3. Agente 2 ({AGENTE_2_ENTREGA}): {iguales}/{len(pares)} acciones idénticas, siempre int: {tipos_ok}")
     return ok and iguales == len(pares) and tipos_ok

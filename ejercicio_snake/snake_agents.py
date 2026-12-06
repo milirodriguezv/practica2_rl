@@ -9,7 +9,7 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
   3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
      (agente2/agentes.py) y de las características (agente2/features_duelo.py),
-  4. la identidad en el duelo: qué serpiente es la nuestra, deducida entre llamadas,
+  4. la memoria de la partida en el duelo: qué serpiente es la nuestra y situaciones ya vistas (bucles),
   5. los agentes de la entrega.
 """
 
@@ -305,17 +305,28 @@ def features_duelo(obs, yo):
     return f
 
 
-# 4. Identidad en el duelo
-#    La firma oficial snake_agent_2(obs, height, width) no dice qué serpiente controlamos. Se deduce
+# 4. Memoria de la partida en el duelo: identidad y bucles
+#    Identidad. La firma oficial snake_agent_2(obs, height, width) no dice qué serpiente controlamos. Se deduce
 #    recordando la acción que devolvimos: en el paso siguiente, nuestra serpiente es aquella cuya
 #    dirección cambió según esa acción, direction_nueva = (direction_anterior + acción − 1) % 4.
 #    Si las dos serpientes giraron igual, sigue la duda y se resuelve en un paso posterior.
 #    Si el mismo programa controla las dos serpientes (agent_0(obs), agent_1(obs) con la misma obs),
 #    cada llamada sobre la misma observación es un jugador distinto, con su propia memoria.
+#    Bucles (paso 4a). La memoria guarda también cada situación vista en la partida y las acciones que
+#    tomamos en ella. Si una situación se repite, estamos dando vueltas (contra un rival determinista,
+#    repetir lo mismo repite el ciclo hasta el final: empate = perder), así que se prueba otra acción.
 
 _firma_actual = None    # firma de la última observación recibida
 _n_llamada = 0          # cuántas llamadas ha habido ya con esa observación (0 = primer jugador)
-_memoria = {}           # n_llamada -> {"firma": de la obs anterior, "accion": la devuelta, "candidatos": {0, 1}}
+_memoria = {}           # n_llamada -> {"firma": de la obs anterior, "accion": la devuelta, "candidatos": {0, 1},
+                        #               "vistas": {firma: acciones ya tomadas en esa situación}}
+
+
+def reiniciar_memoria():
+    """Olvida todo (identidad y situaciones vistas). Lo usan las pruebas para comparar la política sin memoria."""
+    global _firma_actual, _n_llamada
+    _firma_actual, _n_llamada = None, 0
+    _memoria.clear()
 
 
 def _firma(obs):
@@ -342,7 +353,8 @@ def _es_paso_siguiente(prev, actual):
 
 
 def candidatos_identidad(obs):
-    """Serpientes (0, 1 o las dos) que pueden ser la nuestra en esta llamada. Actualiza la memoria."""
+    """Memoria de esta partida para esta llamada, con m["candidatos"] = serpientes (0, 1 o las dos) que
+    pueden ser la nuestra. Detecta las partidas nuevas y actualiza la identidad."""
     global _firma_actual, _n_llamada
     firma = _firma(obs)
     if firma == _firma_actual:
@@ -351,7 +363,7 @@ def candidatos_identidad(obs):
         _firma_actual, _n_llamada = firma, 0
     m = _memoria.get(_n_llamada)
     if m is None or not _es_paso_siguiente(m["firma"], firma):
-        m = {"candidatos": {0, 1}}  # partida nueva: puede ser cualquiera de las dos
+        m = {"candidatos": {0, 1}, "vistas": {}}   # partida nueva: puede ser cualquiera de las dos
     else:
         prev_dirs = (m["firma"][2], m["firma"][3])
         m["candidatos"] = {j for j in m["candidatos"] if firma[2 + j] == (prev_dirs[j] + m["accion"] - 1) % 4}
@@ -384,7 +396,7 @@ def q_duelo(obs, yo):
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
 
-def filtro_g1(q, analisis):
+def filtro_g1(q, analisis, ya_probadas=()):
     """Filtro de seguridad (fase G1; copia de filtro_g en agente2/agentes.py con con_espacio=False).
     Elige por niveles y, dentro del mejor nivel que no esté vacío, la acción de mayor Q:
       1. no choca y sin riesgo de choque de cabeza (la cabeza del rival puede llegar a esa celda y
@@ -392,7 +404,9 @@ def filtro_g1(q, analisis):
       2. no choca.
     Si todas chocan, la de mayor Q (se pierde igual).
     'analisis' = una lista con la salida de analizar_acciones para cada serpiente que puedo ser: con
-    duda de identidad, una acción solo pasa un nivel si lo pasa desde los dos puntos de vista."""
+    duda de identidad, una acción solo pasa un nivel si lo pasa desde los dos puntos de vista.
+    'ya_probadas' (anti-bucle, paso 4a): acciones ya tomadas en esta misma situación; dentro del nivel
+    se prefieren las demás (si todas se probaron ya, decide Q). Nunca cambia el nivel de seguridad."""
     def no_choca(a):
         return all(acc[a] is not None for acc in analisis)
 
@@ -402,14 +416,15 @@ def filtro_g1(q, analisis):
     for nivel in (sin_riesgo, no_choca):
         candidatas = [a for a in range(3) if nivel(a)]
         if candidatas:
-            return int(max(candidatas, key=lambda a: q[a]))
+            nuevas = [a for a in candidatas if a not in ya_probadas]
+            return int(max(nuevas or candidatas, key=lambda a: q[a]))
     return int(np.argmax(q))
 
 
 def _accion_2(obs, height, width):
     """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2: liga de rivales y
     premio por fruta) + filtro de seguridad G1 (no entrar donde la cabeza del rival puede llegar si
-    mide >= que yo).
+    mide >= que yo) + anti-bucle (si la situación ya se vio en esta partida, probar otra acción segura).
 
     Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
     ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
@@ -418,11 +433,10 @@ def _accion_2(obs, height, width):
     El tamaño del tablero se lee de la observación."""
     if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
         return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
+    m = candidatos_identidad(obs)      # memoria de la partida (también con el id: la usan los bucles)
     if height in (0, 1):
         candidatos = [int(height)]
-        m = None
     else:
-        m = candidatos_identidad(obs)
         candidatos = sorted(m["candidatos"])
         if len(candidatos) == 2 and _n_llamada == 1:
             # 2.ª llamada con la misma obs: controlamos las dos serpientes. Sin esto, las dos llamadas
@@ -430,9 +444,10 @@ def _accion_2(obs, height, width):
             # orden del notebook (agent_0 y después agent_1); si fuera otro, el filtro lo corrige.
             candidatos = [1]
     q = np.min([q_duelo(obs, yo) for yo in candidatos], axis=0)
-    accion = filtro_g1(q, [analizar_acciones(obs, yo)[0] for yo in candidatos])
-    if m is not None:
-        m["accion"] = accion
+    ya_probadas = m["vistas"].setdefault(m["firma"], set())
+    accion = filtro_g1(q, [analizar_acciones(obs, yo)[0] for yo in candidatos], ya_probadas)
+    ya_probadas.add(accion)
+    m["accion"] = accion
     return accion
 
 
