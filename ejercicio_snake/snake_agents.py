@@ -4,8 +4,8 @@ ENTREGA de Snake: snake_agent_1(obs, height, width) y snake_agent_2(obs, height,
 Devuelven un entero: 0 = girar a la izquierda, 1 = seguir recto, 2 = girar a la derecha.
 
 Solo necesita NumPy y el archivo de pesos snake_agents_pesos.npz, que tiene que estar en la
-MISMA carpeta que este archivo (lo escribe exportar_agente.py). Contiene
-  1. la extracción de características (copia de snake_features.py),
+MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
+  1. la extracción de características (copia de utils/tablero.py y utils/features.py),
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
   3. los agentes de la entrega.
 """
@@ -18,8 +18,8 @@ import numpy as np
 # Se busca junto a este .py (no en la carpeta desde la que se ejecuta Python)
 ARCHIVO_PESOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snake_agents_pesos.npz")
 
-# 1. Características (copia de snake_features.py con extras=("bfs", "cola"): si se cambia
-#    allí, hay que cambiarla aquí)
+# 1. Características (copia de utils/tablero.py y utils/features.py con extras=("bfs", "cola"):
+#    si se cambia allí, hay que cambiarla aquí; utils/test_coherencia.py comprueba que coinciden)
 
 # Direcciones absolutas [fila, columna]: 0 = arriba, 1 = derecha, 2 = abajo, 3 = izquierda
 DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]

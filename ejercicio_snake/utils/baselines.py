@@ -5,7 +5,7 @@ Misma firma que la entrega: agente(obs, height, width) -> 0, 1 o 2
 (0 = girar a la izquierda, 1 = seguir recto, 2 = girar a la derecha).
 """
 
-from snake_features import celda_bloqueada, crear_tablero, desplazamiento, espacio_libre, mover
+from utils.tablero import celda_bloqueada, crear_tablero, desplazamiento, espacio_libre, mover
 
 
 def agent_v0(obs, height, width):

@@ -1,17 +1,17 @@
 """
 Entrena el agente 1 de Snake con DQN (reutiliza ejercicio_dqn/dqn.py sin cambios) y lo evalúa
-en el banco fijo (evaluate_snake.py).
+en el banco fijo (agente1/evaluate.py).
 
 Uso desde la terminal:
-    python3 ejercicio_snake/train_snake.py --exp base --seed 0
-    python3 ejercicio_snake/train_snake.py --exp prueba --seed 0 --steps 2000 --n-partidas 3 --dir /tmp/x
-    python3 ejercicio_snake/train_snake.py --exp f3_ambas --seed 0 --solo-evaluar --filtro
+    python3 ejercicio_snake/agente1/train.py --exp base --seed 0
+    python3 ejercicio_snake/agente1/train.py --exp prueba --seed 0 --steps 2000 --n-partidas 3 --dir /tmp/x
+    python3 ejercicio_snake/agente1/train.py --exp f3_ambas --seed 0 --solo-evaluar --filtro
 
-Por cada ejecución guarda (en ejercicio_snake/ salvo que se indique --dir):
-    results/{exp}_{seed}.npz       curva de entrenamiento (returns, steps, q0, disc_returns)
-    results/{exp}_{seed}.json      configuración usada
-    results/banco_{exp}_{seed}.json  resultados del banco de evaluación
-    checkpoints/{exp}_{seed}.pt    pesos de la red
+Por cada ejecución guarda (en results/agente1/ y checkpoints/agente1/; con --dir, en {dir}/results/ y {dir}/checkpoints/):
+    results/.../{exp}_{seed}.npz        curva de entrenamiento (returns, steps, q0, disc_returns)
+    results/.../{exp}_{seed}.json       configuración usada
+    results/.../banco_{exp}_{seed}.json resultados del banco de evaluación
+    checkpoints/.../{exp}_{seed}.pt     pesos de la red
 """
 
 import argparse
@@ -23,18 +23,26 @@ import time
 import numpy as np
 import torch
 
-CARPETA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(CARPETA), "ejercicio_dqn"))   # para importar dqn.py
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
 
+from utils.rutas import checkpoints, resultados   # también añade ejercicio_dqn/ al path
 from dqn import QNetwork, device, train_dqn
-from evaluate_snake import evaluar_banco
-from snake_features import extract_features, filtro_seguridad, n_features, ordenar_extras
-from snake_wrappers import make_train_env
+from agente1.evaluate import evaluar_banco
+from agente1.wrappers import make_train_env
+from utils.features import extract_features, filtro_seguridad, n_features, ordenar_extras
 
 # Configuración de partida de la fase 1 (PLAN.md 5.4)
 HP_BASE = dict(total_steps=200_000, lr=5e-4, gamma=0.99, buffer_size=100_000, batch_size=64,
                learning_starts=5_000, eps_start=1.0, eps_end=0.05, eps_decay_steps=50_000,
                target_update_mode="hard", target_update=1_000, tau=0.005)
+
+
+def carpetas(carpeta=None):
+    """(results, checkpoints) donde se guarda: los del agente 1 o, para pruebas rápidas, {carpeta}/..."""
+    if carpeta is None:
+        return resultados(1), checkpoints(1)
+    return os.path.join(carpeta, "results"), os.path.join(carpeta, "checkpoints")
 
 
 def agente_desde_red(q_net, extras=(), filtro=False):
@@ -57,32 +65,32 @@ def agente_desde_red(q_net, extras=(), filtro=False):
     return agente
 
 
-def evaluar_checkpoint(exp, seed, filtro=False, n_partidas=100, carpeta=CARPETA):
-    """Vuelve a pasar el banco con una red ya entrenada (checkpoints/{exp}_{seed}.pt), sin reentrenar.
+def evaluar_checkpoint(exp, seed, filtro=False, n_partidas=100, carpeta=None):
+    """Vuelve a pasar el banco con una red ya entrenada (checkpoints/agente1/{exp}_{seed}.pt), sin reentrenar.
     Con filtro, guarda el resultado como banco_{exp}_filtro_{seed}.json."""
     torch.set_num_threads(1)
     nombre = f"{exp}_{seed}"
-    with open(os.path.join(carpeta, "results", f"{nombre}.json")) as f:
+    dir_res, dir_ckpt = carpetas(carpeta)
+    with open(os.path.join(dir_res, f"{nombre}.json")) as f:
         config = json.load(f)
     extras = config.get("extras", [])
     q_net = QNetwork(n_features(extras), 3, config["hidden"]).to(device)
-    q_net.load_state_dict(torch.load(os.path.join(carpeta, "checkpoints", f"{nombre}.pt"), map_location=device))
+    q_net.load_state_dict(torch.load(os.path.join(dir_ckpt, f"{nombre}.pt"), map_location=device))
     salida = f"{exp}_filtro_{seed}" if filtro else nombre
     banco = evaluar_banco(agente_desde_red(q_net, extras, filtro), salida, n_partidas=n_partidas, guardar=False)
-    with open(os.path.join(carpeta, "results", f"banco_{salida}.json"), "w") as f:
+    with open(os.path.join(dir_res, f"banco_{salida}.json"), "w") as f:
         json.dump({"agente": salida, "n_partidas": n_partidas, "resultados": banco}, f, indent=1)
     return banco
 
 
 def run(exp, seed, hp=None, double=False, hidden=128, cfg_tableros=None, cfg_recompensas=None,
-        hambre_k=1.0, extras=(), n_partidas=100, carpeta=CARPETA, log_every=200):
+        hambre_k=1.0, extras=(), n_partidas=100, carpeta=None, log_every=200):
     """Entrena una semilla, guarda curva y pesos, y la evalúa en el banco. Devuelve (history, banco)."""
     hp = {**HP_BASE, **(hp or {})}
     # El shaping usa el mismo γ que DQN (si no, deja de ser neutral para la política óptima)
     cfg_recompensas = {**(cfg_recompensas or {}), "gamma": hp["gamma"]}
     torch.set_num_threads(1)      # red pequeña: 1 hilo es más rápido y permite procesos en paralelo
-    dir_res = os.path.join(carpeta, "results")
-    dir_ckpt = os.path.join(carpeta, "checkpoints")
+    dir_res, dir_ckpt = carpetas(carpeta)
     os.makedirs(dir_res, exist_ok=True)
     os.makedirs(dir_ckpt, exist_ok=True)
     nombre = f"{exp}_{seed}"
@@ -118,7 +126,7 @@ if __name__ == "__main__":
     p.add_argument("--steps", type=int, default=HP_BASE["total_steps"])
     p.add_argument("--double", action="store_true", help="Double DQN")
     p.add_argument("--n-partidas", type=int, default=100)
-    p.add_argument("--dir", default=CARPETA, help="carpeta de salida (para pruebas rápidas)")
+    p.add_argument("--dir", default=None, help="carpeta de salida (para pruebas rápidas)")
     # Cambios respecto a la línea base, en JSON (fases 2, 3 y 5), p. ej. --recompensas '{"coef_fruta": 1}'
     p.add_argument("--recompensas", type=json.loads, default=None, help="argumentos de SnakeRewardWrapper")
     p.add_argument("--tableros", type=json.loads, default=None, help="cambios sobre CONFIG_TABLEROS")

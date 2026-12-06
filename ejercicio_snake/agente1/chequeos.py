@@ -8,9 +8,9 @@ Chequeos finales del agente 1 (antes de pasar al agente 2). Tres preguntas:
   3. Ensamble: ¿promediar la Q de varias redes es mejor y más estable que una sola?
 
 Uso (un proceso por agente, en paralelo; después el resumen):
-    python3 ejercicio_snake/chequeos.py --agente v3
-    python3 ejercicio_snake/chequeos.py --resumen
-Guarda results/chequeo_{agente}.json.
+    python3 ejercicio_snake/agente1/chequeos.py --agente v3
+    python3 ejercicio_snake/agente1/chequeos.py --resumen
+Guarda results/agente1/chequeo_{agente}.json.
 """
 
 import argparse
@@ -22,14 +22,15 @@ import sys
 import numpy as np
 import torch
 
-CARPETA = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(CARPETA), "ejercicio_dqn"))
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
 
+from utils.rutas import checkpoints   # también añade ejercicio_dqn/ al path
 from dqn import QNetwork, device
-from evaluate_snake import RESULTADOS, TABLEROS, jugar_partida, mapa_enunciado
-from snake import SnakeEnv
-from snake_baselines import agente_heuristico
-from snake_features import extract_features, n_features
+from agente1.evaluate import RESULTADOS, TABLEROS, jugar_partida, mapa_enunciado
+from entornos.snake import SnakeEnv
+from utils.baselines import agente_heuristico
+from utils.features import extract_features, n_features
 
 SEMILLA_VALIDACION = 20_000
 OFICIALES = [n for n, (_, oficial) in TABLEROS.items() if oficial]
@@ -65,14 +66,14 @@ TABLEROS_NUEVOS = {
 
 # Agentes
 def cargar_redes(nombres):
-    """Lista de QNetwork entrenadas (checkpoints/{nombre}.pt), con sus características extra."""
+    """Lista de QNetwork entrenadas (checkpoints/agente1/{nombre}.pt), con sus características extra."""
     redes = []
     for nombre in nombres:
         with open(os.path.join(RESULTADOS, f"{nombre}.json")) as f:
             config = json.load(f)
         extras = tuple(config.get("extras", []))
         red = QNetwork(n_features(extras), 3, config["hidden"]).to(device)
-        red.load_state_dict(torch.load(os.path.join(CARPETA, "checkpoints", f"{nombre}.pt"), map_location=device))
+        red.load_state_dict(torch.load(os.path.join(checkpoints(1), f"{nombre}.pt"), map_location=device))
         red.eval()
         redes.append((red, extras))
     return redes

@@ -5,19 +5,23 @@ Sirve para CUALQUIER agente con la firma de la entrega: agente(obs, height, widt
 Usa SnakeEnv tal cual (sin wrappers), igual que el profesor.
 
 Uso desde la terminal (evalúa los agentes de referencia):
-    python3 ejercicio_snake/evaluate_snake.py
+    python3 ejercicio_snake/agente1/evaluate.py
 """
 
 import json
 import os
+import sys
 import time
 
 import numpy as np
 
-from snake import SnakeEnv
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
 
-CARPETA = os.path.dirname(os.path.abspath(__file__))
-RESULTADOS = os.path.join(CARPETA, "results")
+from entornos.snake import SnakeEnv
+from utils.rutas import resultados
+
+RESULTADOS = resultados(1)
 
 # Semillas del banco: partida i -> env.reset(seed=SEMILLA_BANCO + i). Nunca se usan para entrenar.
 SEMILLA_BANCO = 10_000
@@ -113,6 +117,6 @@ def evaluar_banco(agente, nombre_agente="agente", n_partidas=100, tableros=None,
 
 
 if __name__ == "__main__":
-    from snake_baselines import agent_v0, agente_heuristico
+    from utils.baselines import agent_v0, agente_heuristico
     evaluar_banco(agent_v0, "agent_v0")
     evaluar_banco(agente_heuristico, "heuristico")

@@ -1,10 +1,10 @@
 """
-Copia los pesos de una o varias redes entrenadas (checkpoints/{nombre}.pt) al archivo de pesos
+Copia los pesos de una o varias redes entrenadas (checkpoints/agente{1|2}/{nombre}.pt) al archivo de pesos
 de la entrega, snake_agents_pesos.npz (junto a snake_agents.py). NumPy no necesita PyTorch para leerlo.
 
 Uso:
-    python3 ejercicio_snake/exportar_agente.py --agente 1 --ckpt f3_ddqn_1
-    python3 ejercicio_snake/exportar_agente.py --agente 1 --ckpt f3_ddqn_0 f3_ddqn_1 f3_ddqn_2   # ensamble
+    python3 ejercicio_snake/utils/exportar_agente.py --agente 1 --ckpt f3_ddqn_1
+    python3 ejercicio_snake/utils/exportar_agente.py --agente 1 --ckpt f3_ddqn_0 f3_ddqn_1 f3_ddqn_2   # ensamble
 
 Claves del .npz: a{agente}_r{red}_W{capa} y a{agente}_r{red}_b{capa} (W de forma (salidas, entradas)),
 más a{agente}_origen con los nombres de los checkpoints. Solo se reescriben las claves del agente
@@ -14,12 +14,15 @@ Si cambian las características, hay que copiarlas a mano en snake_agents.py.
 
 import argparse
 import os
+import sys
 
 import numpy as np
 import torch
 
-CARPETA = os.path.dirname(os.path.abspath(__file__))
-ARCHIVO_PESOS = os.path.join(CARPETA, "snake_agents_pesos.npz")
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
+
+from utils.rutas import ARCHIVO_PESOS, checkpoints
 
 
 def pesos_de_red(state_dict, agente, r):
@@ -45,7 +48,7 @@ if __name__ == "__main__":
             datos = {k: viejo[k] for k in viejo.files if not k.startswith(f"a{a.agente}_")}
 
     for r, nombre in enumerate(a.ckpt):
-        state_dict = torch.load(os.path.join(CARPETA, "checkpoints", f"{nombre}.pt"), map_location="cpu")
+        state_dict = torch.load(os.path.join(checkpoints(a.agente), f"{nombre}.pt"), map_location="cpu")
         datos.update(pesos_de_red(state_dict, a.agente, r))
     datos[f"a{a.agente}_origen"] = np.array(a.ckpt)
 

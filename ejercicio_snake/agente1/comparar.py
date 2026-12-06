@@ -2,8 +2,8 @@
 Compara experimentos en el banco: media ± desviación ENTRE SEMILLAS de las frutas medias por tablero.
 
 Uso:
-    python3 ejercicio_snake/comparar.py base r1_fruta r2_espacio
-Lee results/banco_{exp}_{seed}.json (todas las semillas que haya) y results/banco_heuristico.json.
+    python3 ejercicio_snake/agente1/comparar.py base r1_fruta r2_espacio
+Lee results/agente1/banco_{exp}_{seed}.json (todas las semillas que haya) y results/agente1/banco_heuristico.json.
 """
 
 import glob
@@ -13,7 +13,10 @@ import sys
 
 import numpy as np
 
-from evaluate_snake import RESULTADOS, TABLEROS
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
+
+from agente1.evaluate import RESULTADOS, TABLEROS
 
 
 def cargar(exp):

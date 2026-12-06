@@ -13,12 +13,19 @@ y action_space = Discrete(3), que es lo único que necesita train_dqn.
 Todo esto solo se usa para ENTRENAR. La evaluación se hace con SnakeEnv tal cual.
 """
 
+import os
+import sys
+
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from snake import SnakeEnv
-from snake_features import crear_tablero, desplazamiento, espacio_libre, extract_features, n_features
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
+
+from entornos.snake import SnakeEnv
+from utils.features import extract_features, n_features
+from utils.tablero import crear_tablero, desplazamiento, espacio_libre
 
 # Distribución de tableros de entrenamiento (fase 3 del plan: se cambia desde fuera)
 CONFIG_TABLEROS = {
