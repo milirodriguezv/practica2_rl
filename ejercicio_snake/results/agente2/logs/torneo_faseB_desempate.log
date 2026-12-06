@@ -1,0 +1,11 @@
+          b1 vs b2           | gana  36.6 % | empate   4.3 % | pierde  59.1 % | frutas  6.3 /  5.0 | pasos  57.2 |  33.6 s
+                causas: {'empate por choque simultáneo': 43, 'gana por choque': 347, 'gana por choque simultáneo': 1, 'gana por tiempo': 18, 'pierde por choque': 588, 'pierde por tiempo': 3}
+          b1 vs b3           | gana  31.2 % | empate   2.5 % | pierde  66.3 % | frutas  6.9 /  6.3 | pasos  63.3 |  29.7 s
+                causas: {'empate por choque simultáneo': 25, 'gana por choque': 306, 'gana por choque simultáneo': 1, 'gana por tiempo': 5, 'pierde por choque': 663}
+          b2 vs b3           | gana  49.3 % | empate   0.9 % | pierde  49.8 % | frutas  8.5 /  9.1 | pasos  90.0 |  42.2 s
+                causas: {'empate por choque simultáneo': 8, 'empate por tiempo': 1, 'gana por choque': 481, 'gana por choque simultáneo': 1, 'gana por tiempo': 11, 'pierde por choque': 491, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 6}
+
+Ranking (victorias):
+            b3: 1161
+            b2: 1084
+            b1: 678

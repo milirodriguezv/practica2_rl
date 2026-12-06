@@ -1,0 +1,63 @@
+{
+ "n": 1000,
+ "max_steps": 200,
+ "parejas": {
+  "b1 vs b2": {
+   "n": 1000,
+   "pct_gana": 36.6,
+   "pct_pierde": 59.1,
+   "pct_empate": 4.3,
+   "causas": {
+    "empate por choque simult\u00e1neo": 43,
+    "gana por choque": 347,
+    "gana por choque simult\u00e1neo": 1,
+    "gana por tiempo": 18,
+    "pierde por choque": 588,
+    "pierde por tiempo": 3
+   },
+   "frutas_a": 6.341,
+   "frutas_b": 4.968,
+   "pasos_medios": 57.155
+  },
+  "b1 vs b3": {
+   "n": 1000,
+   "pct_gana": 31.2,
+   "pct_pierde": 66.3,
+   "pct_empate": 2.5,
+   "causas": {
+    "empate por choque simult\u00e1neo": 25,
+    "gana por choque": 306,
+    "gana por choque simult\u00e1neo": 1,
+    "gana por tiempo": 5,
+    "pierde por choque": 663
+   },
+   "frutas_a": 6.946,
+   "frutas_b": 6.303,
+   "pasos_medios": 63.338
+  },
+  "b2 vs b3": {
+   "n": 1000,
+   "pct_gana": 49.3,
+   "pct_pierde": 49.8,
+   "pct_empate": 0.9,
+   "causas": {
+    "empate por choque simult\u00e1neo": 8,
+    "empate por tiempo": 1,
+    "gana por choque": 481,
+    "gana por choque simult\u00e1neo": 1,
+    "gana por tiempo": 11,
+    "pierde por choque": 491,
+    "pierde por choque simult\u00e1neo": 1,
+    "pierde por tiempo": 6
+   },
+   "frutas_a": 8.507,
+   "frutas_b": 9.088,
+   "pasos_medios": 89.989
+  }
+ },
+ "victorias": {
+  "b1": 678,
+  "b2": 1084,
+  "b3": 1161
+ }
+}

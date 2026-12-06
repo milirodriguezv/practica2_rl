@@ -1,0 +1,6 @@
+red:d3_largo_2 vs b4           | gana  41.3 % | empate   4.9 % | pierde  53.8 % | frutas  3.2 /  3.9 | pasos 121.0 | 153.3 s
+                causas: {'empate por choque simultáneo': 3, 'empate por tiempo': 46, 'gana por choque': 322, 'gana por tiempo': 91, 'pierde por choque': 359, 'pierde por tiempo': 179}
+
+Ranking (victorias):
+            b4: 538
+  red:d3_largo_2: 413

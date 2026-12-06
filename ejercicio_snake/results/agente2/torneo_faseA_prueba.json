@@ -1,0 +1,25 @@
+{
+ "n": 200,
+ "max_steps": 200,
+ "parejas": {
+  "aleatorio vs b0": {
+   "n": 200,
+   "pct_gana": 13.0,
+   "pct_pierde": 78.5,
+   "pct_empate": 8.5,
+   "causas": {
+    "empate por choque simult\u00e1neo": 17,
+    "gana por choque": 26,
+    "pierde por choque": 155,
+    "pierde por choque simult\u00e1neo": 2
+   },
+   "frutas_a": 0.115,
+   "frutas_b": 1.305,
+   "pasos_medios": 8.255
+  }
+ },
+ "victorias": {
+  "aleatorio": 26,
+  "b0": 157
+ }
+}

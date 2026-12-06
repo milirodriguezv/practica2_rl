@@ -1,0 +1,6 @@
+ens:d2_fruta vs b0           | gana  86.5 % | empate  13.2 % | pierde   0.3 % | frutas  1.1 /  1.6 | pasos  12.0 |  19.5 s
+                causas: {'empate por choque simultáneo': 132, 'gana por choque': 865, 'pierde por choque': 3}
+
+Ranking (victorias):
+  ens:d2_fruta: 865
+            b0: 3

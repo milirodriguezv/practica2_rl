@@ -1,0 +1,27 @@
+{
+ "n": 1000,
+ "max_steps": 200,
+ "parejas": {
+  "ens:d2_fruta vs b4": {
+   "n": 1000,
+   "pct_gana": 67.1,
+   "pct_pierde": 32.7,
+   "pct_empate": 0.2,
+   "causas": {
+    "empate por tiempo": 2,
+    "gana por choque": 656,
+    "gana por choque simult\u00e1neo": 1,
+    "gana por tiempo": 14,
+    "pierde por choque": 308,
+    "pierde por tiempo": 19
+   },
+   "frutas_a": 10.667,
+   "frutas_b": 8.502,
+   "pasos_medios": 107.854
+  }
+ },
+ "victorias": {
+  "ens:d2_fruta": 671,
+  "b4": 327
+ }
+}

@@ -1,0 +1,6 @@
+  ens:c_base vs b2           | gana  85.5 % | empate   1.5 % | pierde  13.0 % | frutas  1.2 /  6.0 | pasos  63.2 |  61.0 s
+                causas: {'empate por tiempo': 15, 'gana por choque': 855, 'pierde por choque': 59, 'pierde por tiempo': 71}
+
+Ranking (victorias):
+    ens:c_base: 855
+            b2: 130

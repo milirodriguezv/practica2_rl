@@ -1,0 +1,151 @@
+"""
+Piezas comunes del agente 2 (dos serpientes, double_snake.py):
+
+  perspectiva(obs, yo)   observación de dos serpientes -> formato de una serpiente, visto desde "yo"
+                         (+ claves del rival). Así se reutiliza la geometría de utils/tablero.py.
+  arbitro(info, ...)     quién gana, con las reglas del notebook (el entorno no da recompensa
+                         cuando se agota el tiempo).
+  DuelEnv                entorno de UN jugador para train_dqn: mi serpiente en un lado al azar y
+                         el rival es una función fija.
+
+Convención interna de los agentes del duelo: agente(obs, yo) -> 0, 1 o 2, con yo = 0 o 1
+(la serpiente que controla). El adaptador a la firma oficial snake_agent_2(obs, height, width)
+se hace en la entrega (fase H).
+"""
+
+import os
+import sys
+
+import gymnasium as gym
+import numpy as np
+from gymnasium import spaces
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio_snake/
+sys.path.insert(0, RAIZ)
+
+from entornos.double_snake import TwoSnakeGymEnv
+
+EMPATE = -1    # "ganador" cuando pierden las dos (choque simultáneo o tiempo con igual longitud)
+
+
+# Punto de vista de una serpiente
+def perspectiva(obs, yo):
+    """Diccionario con las claves de SnakeEnv (head, snake_body, length, direction, fruit,
+    periodic, height, width) para MI serpiente, más rival_head, rival_body, rival_length y
+    rival_direction. No hay board_map: en el duelo no hay obstáculos (crear_tablero lo trata como None)."""
+    rival = 1 - yo
+    return {
+        "head": obs[f"head_{yo}"],
+        "snake_body": obs[f"snake_body_{yo}"],
+        "length": obs[f"length_{yo}"],
+        "direction": obs[f"direction_{yo}"],
+        "rival_head": obs[f"head_{rival}"],
+        "rival_body": obs[f"snake_body_{rival}"],
+        "rival_length": obs[f"length_{rival}"],
+        "rival_direction": obs[f"direction_{rival}"],
+        "fruit": obs["fruit"],
+        "height": obs["height"],
+        "width": obs["width"],
+        "periodic": obs["periodic"],
+    }
+
+
+# Reglas de la competición (notebook)
+def arbitro(info, terminated, truncated):
+    """None si la partida sigue. Si ha terminado, (ganador, causa): ganador = 0, 1 o EMPATE.
+
+    Reglas, por orden:
+      - Choca una sola                -> gana la otra.                         causa "choque"
+      - Chocan las dos a la vez       -> gana la de más puntos; si empatan,    causa "choque simultáneo"
+                                         pierden las dos.
+      - Se agota el tiempo (o se llena el tablero, que las reglas no cubren) con las dos vivas
+                                      -> gana la de más puntos; si empatan,    causa "tiempo" / "tablero lleno"
+                                         pierden las dos.
+    "Más puntos" = más frutas = serpiente más larga (las dos empiezan igual de largas). Se usa
+    info["scores"] porque, cuando una muere, su longitud en la observación pasa a 0."""
+    if not (terminated or truncated):
+        return None
+    viva_0, viva_1 = info["alive"]
+    p0, p1 = info["scores"]
+    if viva_0 != viva_1:                     # una muerta y otra viva (si choca en el último paso, cuenta el choque)
+        return (0 if viva_0 else 1), "choque"
+    if not viva_0:
+        causa = "choque simultáneo"
+    elif terminated:
+        causa = "tablero lleno"
+    else:
+        causa = "tiempo"
+    if p0 == p1:
+        return EMPATE, causa
+    return (0 if p0 > p1 else 1), causa
+
+
+# Entorno de un jugador para train_dqn
+class DuelEnv(gym.Env):
+    """Duelo visto por una serpiente, con la API de un entorno normal de Gymnasium.
+
+    rival(obs, yo) -> acción     el otro jugador (función fija: heurística, agente 1, red congelada...).
+                                 Si es una LISTA de funciones, se sortea una en cada partida.
+    features(obs, yo, paso) -> vector float32 de n_features valores (mi observación para la red).
+
+    En cada reset se sortea MI lado (0 o 1), porque las salidas son simétricas pero no iguales, y el rival.
+    Recompensa R0 (fase A): +1 si gano, −1 si pierdo o empato (empatar = perder para las dos), 0 en los
+    demás pasos. Añadidos opcionales (fase D), en el diccionario 'recompensa':
+      coef_fruta  + coef_fruta por cada fruta que como (D2).
+      coef_largo  shaping basado en potencial (D3): + γ·Φ(s′) − Φ(s), con Φ(s) = coef_largo · (mis frutas −
+                  las del rival) = coef_largo · (diferencia de longitud), y Φ = 0 en el estado final.
+                  No cambia la política óptima (Ng et al., 1999); solo da una señal en cada paso.
+      gamma       el mismo γ que DQN (si no, el shaping deja de ser neutral).
+
+    Fin de partida: SIEMPRE terminated=True, también cuando se agota el tiempo. En el duelo, el tiempo
+    no es un corte artificial: la partida acaba y se decide el ganador, así que no hay futuro que
+    estimar (y = r). Por eso truncated es siempre False."""
+
+    def __init__(self, rival, features, n_features, rows=8, cols=8, max_steps=200, periodic=False, recompensa=None):
+        super().__init__()
+        self.recompensa = {"coef_fruta": 0.0, "coef_largo": 0.0, "gamma": 0.99, **(recompensa or {})}
+        self.rivales = list(rival) if isinstance(rival, (list, tuple)) else [rival]
+        self.features = features
+        self.env = TwoSnakeGymEnv(rows=rows, cols=cols, max_steps=max_steps, periodic=periodic)
+        self.max_steps = max_steps
+        self.action_space = spaces.Discrete(3)
+        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(n_features,), dtype=np.float32)
+
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed)             # siembra self.np_random -> lados y partidas reproducibles
+        self.yo = int(self.np_random.integers(2))
+        self.rival = self.rivales[int(self.np_random.integers(len(self.rivales)))]
+        self.obs, info = self.env.reset(seed=int(self.np_random.integers(2**31)))
+        self.paso = 0                        # la observación no trae el número de paso: lo contamos aquí
+        self.frutas = [0, 0]                 # info["scores"] del paso anterior
+        return self.features(self.obs, self.yo, self.paso), {"yo": self.yo}
+
+    def step(self, action):
+        a_rival = self.rival(self.obs, 1 - self.yo)
+        acciones = [int(action), a_rival] if self.yo == 0 else [a_rival, int(action)]
+        self.obs, _, terminated, truncated, info = self.env.step(np.array(acciones))
+        self.paso += 1
+
+        resultado = arbitro(info, terminated, truncated)
+        recompensa = 0.0
+        if resultado is not None:
+            ganador, causa = resultado
+            recompensa = 1.0 if ganador == self.yo else -1.0
+            info = {**info, "ganador": ganador, "causa": causa}
+
+        # Añadidos de la fase D (0 con los valores por defecto)
+        cfg, yo, rival = self.recompensa, self.yo, 1 - self.yo
+        frutas = list(info["scores"])
+        recompensa += cfg["coef_fruta"] * (frutas[yo] - self.frutas[yo])
+        phi = cfg["coef_largo"] * (self.frutas[yo] - self.frutas[rival])
+        phi_sig = 0.0 if resultado is not None else cfg["coef_largo"] * (frutas[yo] - frutas[rival])
+        recompensa += cfg["gamma"] * phi_sig - phi
+        self.frutas = frutas
+        info["yo"] = self.yo
+        if resultado is None:
+            f = self.features(self.obs, self.yo, self.paso)
+        else:
+            # Estado final: DQN no lo usa (el objetivo lo multiplica por 1 − terminated = 0), y si mi
+            # serpiente ha muerto ni siquiera tiene cabeza en la observación. Basta un vector de ceros.
+            f = np.zeros(self.observation_space.shape, dtype=np.float32)
+        return f, recompensa, resultado is not None, False, info

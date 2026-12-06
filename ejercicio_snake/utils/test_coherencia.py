@@ -7,6 +7,10 @@ Lanzarlo SIEMPRE antes de entregar y después de cada exportación.
      (tamaños variados, periódicos, con paredes): tienen que ser idénticas.
   2. Pesos: cada red del .npz, ejecutada en NumPy, tiene que dar la misma Q(s, ·) que el checkpoint
      .pt del que salió (a{agente}_origen). Detecta errores al exportar.
+  3. Agente 2, en observaciones de duelos reales en 8x8 y para las dos serpientes: las 31 características
+     de la entrega = las de agente2/features_duelo.py; los pesos a2_* = sus checkpoints (como en 2); y
+     snake_agent_2(obs, yo) elige la misma acción que AGENTE_2_ENTREGA en PyTorch. La llamada con dos
+     argumentos es la del ejemplo del notebook.
 
 Uso:
     python3 ejercicio_snake/utils/test_coherencia.py [--n 2000]
@@ -30,8 +34,13 @@ from agente1.wrappers import VariableSnakeEnv
 from utils.baselines import agente_heuristico
 from utils.features import extract_features
 import snake_agents
+from agente2.agentes import AGENTES
+from agente2.features_duelo import features_duelo
+from agente2.train import agente_por_nombre
+from entornos.double_snake import TwoSnakeGymEnv
 
 EXTRAS_ENTREGA = ("bfs", "cola")
+AGENTE_2_ENTREGA = "ens:d2_fruta"   # el agente 2 que se entrega (nombre de agente_por_nombre)
 
 
 def observaciones(n, seed=0):
@@ -65,14 +74,14 @@ def test_caracteristicas(lista):
     return fallos == 0
 
 
-def test_pesos(lista, agente=1):
+def test_pesos(x, agente=1):
+    """x = matriz de características (una fila por estado) con la que se comparan las Q."""
     with np.load(ARCHIVO_PESOS) as datos:
         if f"a{agente}_origen" not in datos:
             print(f"2. Pesos del agente {agente}: no hay redes en el .npz (se omite)")
             return True
         origen = [str(x) for x in datos[f"a{agente}_origen"]]
     redes_npz = snake_agents.cargar_redes(agente)
-    x = np.stack([snake_agents.extract_features(o, h, w) for o, h, w in lista])
     ok = True
     for r, nombre in enumerate(origen):
         with open(os.path.join(resultados(agente), f"{nombre}.json")) as f:
@@ -91,13 +100,45 @@ def test_pesos(lista, agente=1):
     return ok
 
 
+def observaciones_duelo(n, seed=0):
+    """n observaciones de duelos en 8x8 entre B2 y B3, con un 20 % de acciones al azar."""
+    rng = np.random.default_rng(seed)
+    env = TwoSnakeGymEnv(rows=8, cols=8, max_steps=200)
+    obs, _ = env.reset(seed=seed)
+    lista = []
+    while len(lista) < n:
+        lista.append(obs)
+        acciones = [AGENTES["b2"](obs, 0) if rng.random() < 0.8 else int(rng.integers(3)),
+                    AGENTES["b3"](obs, 1) if rng.random() < 0.8 else int(rng.integers(3))]
+        obs, _, terminated, truncated, _ = env.step(np.array(acciones))
+        if terminated or truncated:
+            obs, _ = env.reset(seed=int(rng.integers(2**31)))
+    return lista
+
+
+def test_agente_2(lista):
+    pares = [(o, yo) for o in lista for yo in (0, 1)]
+    # Características
+    iguales_f = sum(np.array_equal(features_duelo(o, yo), snake_agents.features_duelo(o, yo)) for o, yo in pares)
+    print(f"3. Características del duelo: {iguales_f}/{len(pares)} idénticas")
+    # Pesos
+    ok = iguales_f == len(pares)
+    ok &= test_pesos(np.stack([snake_agents.features_duelo(o, yo) for o, yo in pares]), agente=2)
+    # Acciones
+    referencia = agente_por_nombre(AGENTE_2_ENTREGA)
+    iguales = sum(snake_agents.snake_agent_2(o, yo) == referencia(o, yo) for o, yo in pares)
+    tipos_ok = all(type(snake_agents.snake_agent_2(o, yo)) is int for o, yo in pares[:100])
+    print(f"3. Agente 2 ({AGENTE_2_ENTREGA}): {iguales}/{len(pares)} acciones idénticas, siempre int: {tipos_ok}")
+    return ok and iguales == len(pares) and tipos_ok
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--n", type=int, default=2000, help="número de observaciones")
     a = p.parse_args()
     lista = observaciones(a.n)
     ok = test_caracteristicas(lista)
-    ok &= test_pesos(lista, agente=1)
-    ok &= test_pesos(lista, agente=2)
+    ok &= test_pesos(np.stack([snake_agents.extract_features(o, h, w) for o, h, w in lista]), agente=1)
+    ok &= test_agente_2(observaciones_duelo(a.n // 2))
     print("TODO COINCIDE" if ok else "HAY DIFERENCIAS: no entregar así")
     sys.exit(0 if ok else 1)

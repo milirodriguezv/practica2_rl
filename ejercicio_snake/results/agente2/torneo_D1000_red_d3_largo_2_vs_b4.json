@@ -1,0 +1,27 @@
+{
+ "n": 1000,
+ "max_steps": 200,
+ "parejas": {
+  "red:d3_largo_2 vs b4": {
+   "n": 1000,
+   "pct_gana": 41.3,
+   "pct_pierde": 53.8,
+   "pct_empate": 4.9,
+   "causas": {
+    "empate por choque simult\u00e1neo": 3,
+    "empate por tiempo": 46,
+    "gana por choque": 322,
+    "gana por tiempo": 91,
+    "pierde por choque": 359,
+    "pierde por tiempo": 179
+   },
+   "frutas_a": 3.188,
+   "frutas_b": 3.861,
+   "pasos_medios": 121.026
+  }
+ },
+ "victorias": {
+  "red:d3_largo_2": 413,
+  "b4": 538
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 93.0,
+  "pct_pierde": 2.0,
+  "pct_empate": 5.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 10,
+   "gana por choque": 186,
+   "pierde por choque": 4
+  },
+  "frutas_a": 1.305,
+  "frutas_b": 2.14,
+  "pasos_medios": 15.65
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 63.5,
+  "pct_pierde": 25.0,
+  "pct_empate": 11.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 23,
+   "gana por choque": 127,
+   "pierde por choque": 47,
+   "pierde por tiempo": 3
+  },
+  "frutas_a": 5.375,
+  "frutas_b": 6.435,
+  "pasos_medios": 60.79
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 57.5,
+  "pct_pierde": 42.0,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por tiempo": 1,
+   "gana por choque": 108,
+   "gana por tiempo": 7,
+   "pierde por choque": 78,
+   "pierde por tiempo": 6
+  },
+  "frutas_a": 9.64,
+  "frutas_b": 8.15,
+  "pasos_medios": 105.05
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 68.5,
+  "pct_pierde": 22.0,
+  "pct_empate": 9.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 19,
+   "gana por choque": 122,
+   "gana por tiempo": 15,
+   "pierde por choque": 44
+  },
+  "frutas_a": 7.31,
+  "frutas_b": 1.26,
+  "pasos_medios": 77.335
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 59.0,
+  "pct_pierde": 40.5,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por tiempo": 1,
+   "gana por choque": 116,
+   "gana por choque simult\u00e1neo": 1,
+   "gana por tiempo": 1,
+   "pierde por choque": 80,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 9.855,
+  "frutas_b": 10.835,
+  "pasos_medios": 105.95
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 64.5,
+  "pct_pierde": 28.0,
+  "pct_empate": 7.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 15,
+   "gana por choque": 97,
+   "gana por tiempo": 32,
+   "pierde por choque": 56
+  },
+  "frutas_a": 9.02,
+  "frutas_b": 1.555,
+  "pasos_medios": 106.015
+ },
+ "pct_gana_medio": 70.625,
+ "pct_gana_medio_ref": 61.75
+}

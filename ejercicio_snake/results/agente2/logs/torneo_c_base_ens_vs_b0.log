@@ -1,0 +1,6 @@
+  ens:c_base vs b0           | gana  90.8 % | empate   8.3 % | pierde   0.9 % | frutas  0.1 /  2.1 | pasos  13.2 |  14.6 s
+                causas: {'empate por choque simultáneo': 83, 'gana por choque': 908, 'pierde por choque': 9}
+
+Ranking (victorias):
+    ens:c_base: 908
+            b0: 9

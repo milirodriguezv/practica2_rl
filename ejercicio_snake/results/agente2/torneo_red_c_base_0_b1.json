@@ -1,0 +1,26 @@
+{
+ "n": 1000,
+ "max_steps": 200,
+ "parejas": {
+  "red:c_base_0 vs b1": {
+   "n": 1000,
+   "pct_gana": 70.6,
+   "pct_pierde": 21.8,
+   "pct_empate": 7.6,
+   "causas": {
+    "empate por choque simult\u00e1neo": 75,
+    "empate por tiempo": 1,
+    "gana por choque": 706,
+    "pierde por choque": 196,
+    "pierde por tiempo": 22
+   },
+   "frutas_a": 0.887,
+   "frutas_b": 6.213,
+   "pasos_medios": 52.572
+  }
+ },
+ "victorias": {
+  "red:c_base_0": 706,
+  "b1": 218
+ }
+}

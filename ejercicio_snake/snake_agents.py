@@ -7,7 +7,9 @@ Solo necesita NumPy y el archivo de pesos snake_agents_pesos.npz, que tiene que 
 MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   1. la extracción de características (copia de utils/tablero.py y utils/features.py),
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
-  3. los agentes de la entrega.
+  3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
+     (agente2/agentes.py) y de las características (agente2/features_duelo.py),
+  4. los agentes de la entrega.
 """
 
 import os
@@ -176,7 +178,133 @@ def valores_q(capas, x):
     return x @ W.T + b
 
 
-# 3. Agentes de la entrega
+# 3. Agente 2: duelo (copia de perspectiva en agente2/duelo.py, analizar_acciones en agente2/agentes.py
+#    y features_duelo en agente2/features_duelo.py; utils/test_coherencia.py comprueba que coinciden)
+
+def perspectiva(obs, yo):
+    """Observación de dos serpientes -> claves de una serpiente vistas desde "yo", más las del rival."""
+    rival = 1 - yo
+    return {
+        "head": obs[f"head_{yo}"],
+        "snake_body": obs[f"snake_body_{yo}"],
+        "length": obs[f"length_{yo}"],
+        "direction": obs[f"direction_{yo}"],
+        "rival_head": obs[f"head_{rival}"],
+        "rival_body": obs[f"snake_body_{rival}"],
+        "rival_length": obs[f"length_{rival}"],
+        "rival_direction": obs[f"direction_{rival}"],
+        "fruit": obs["fruit"],
+        "height": obs["height"],
+        "width": obs["width"],
+        "periodic": obs["periodic"],
+    }
+
+
+def cuerpo_rival(p):
+    """Celdas del rival (cabeza primero), sin el relleno de −1."""
+    n = int(p["rival_length"])
+    return [tuple(int(v) for v in seg) for seg in p["rival_body"][:n]]
+
+
+def con_rival(obs, yo):
+    """perspectiva + board_map con el cuerpo del rival como pared. Su cola se deja libre (se mueve
+    en este paso) salvo que su cabeza esté al lado de la fruta (podría comer y no moverse)."""
+    p = perspectiva(obs, yo)
+    h, w = int(obs["height"]), int(obs["width"])
+    mapa = np.zeros((h, w), dtype=np.int32)
+    rival = cuerpo_rival(p)
+    if rival:
+        tab = crear_tablero(p, h, w)
+        fruta = tab["fruta"]
+        puede_comer = fruta[0] >= 0 and any(mover(rival[0], d, tab) == fruta for d in range(4))
+        for r, c in (rival if puede_comer else rival[:-1]):
+            mapa[r, c] = 1
+    p["board_map"] = mapa
+    return p
+
+
+def celdas_riesgo(p, tab):
+    """Celdas a las que puede llegar la cabeza del rival en el próximo paso, si mide igual o más
+    que yo (en ese choque de cabezas pierdo). Si soy más largo: ninguna."""
+    rival = cuerpo_rival(p)
+    if not rival or len(rival) < len(tab["cuerpo"]):
+        return set()
+    d_rival = int(p["rival_direction"])
+    riesgo = set()
+    for a in range(3):
+        celda = mover(rival[0], (d_rival + a - 1) % 4, tab)
+        if not celda_bloqueada(celda, tab):
+            riesgo.add(celda)
+    return riesgo
+
+
+def analizar_acciones(obs, yo):
+    """Para cada acción, None si choca o, si no: riesgo de choque de cabeza que pierdo, espacio libre,
+    territorio (celdas a las que llego antes que el rival) y si llego antes a la fruta."""
+    h, w = int(obs["height"]), int(obs["width"])
+    p = con_rival(obs, yo)
+    tab = crear_tablero(p, h, w)
+    cabeza, d = tab["cuerpo"][0], tab["dir"]
+    largo = len(tab["cuerpo"])
+    fruta = tab["fruta"]
+    riesgo = celdas_riesgo(p, tab)
+
+    rival = cuerpo_rival(p)
+    dist_rival = {}
+    if rival:
+        mapa_r = tab["board_map"].copy()
+        mapa_r[rival[0]] = 0
+        tab_r = {**tab, "board_map": mapa_r}
+        dist_rival = distancias(rival[0], tab_r, tab["ocupadas"] | {cabeza})
+    lejos = h * w + 1
+
+    acciones = []
+    for a in range(3):
+        nueva = mover(cabeza, (d + a - 1) % 4, tab)
+        if celda_bloqueada(nueva, tab):
+            acciones.append(None)
+            continue
+        dist_yo = distancias(nueva, tab, tab["ocupadas"] | {cabeza})
+        d_fruta = 1 + dist_yo[fruta] if fruta[0] >= 0 and fruta in dist_yo else lejos
+        d_fruta_rival = dist_rival.get(fruta, lejos)
+        acciones.append({
+            "riesgo": nueva in riesgo,
+            "espacio": len(dist_yo),
+            "territorio": sum(1 for c, k in dist_yo.items() if 1 + k < dist_rival.get(c, lejos)),
+            "llego_antes": d_fruta < d_fruta_rival or (d_fruta == d_fruta_rival < lejos and largo > len(rival)),
+        })
+    return acciones, p, tab, rival
+
+
+def features_duelo(obs, yo):
+    """31 características: [0:17] las del agente 1 con el rival como pared; [17:20] riesgo de choque de
+    cabeza; [20:23] llego antes a la fruta; [23:26] territorio / celdas; [26] diferencia de longitud / 10;
+    [27:31] cabeza del rival delante / detrás / izquierda / derecha."""
+    h, w = int(obs["height"]), int(obs["width"])
+    acciones, p, tab, rival = analizar_acciones(obs, yo)
+    cabeza, d = tab["cuerpo"][0], tab["dir"]
+
+    f = np.zeros(31, dtype=np.float32)
+    f[0:17] = extract_features(p, h, w)
+    for a, x in enumerate(acciones):
+        if x is None:
+            continue
+        f[17 + a] = x["riesgo"]
+        f[20 + a] = x["llego_antes"]
+        f[23 + a] = x["territorio"] / (h * w)
+    f[26] = np.clip((len(tab["cuerpo"]) - len(rival)) / 10, -1, 1)
+    if rival:
+        dr, dc = desplazamiento(cabeza, rival[0], tab)
+        fr, fc = DIRS[d]
+        rr, rc = DIRS[(d + 1) % 4]
+        delante = dr * fr + dc * fc
+        derecha = dr * rr + dc * rc
+        f[27], f[28] = delante > 0, delante < 0
+        f[29], f[30] = derecha < 0, derecha > 0
+    return f
+
+
+# 4. Agentes de la entrega
 
 def snake_agent_1(obs, height, width):
     """Agente para una serpiente: acción con mayor Q (greedy, determinista).
@@ -186,10 +314,19 @@ def snake_agent_1(obs, height, width):
     return int(np.argmax(q))
 
 
-def snake_agent_2(obs, height, width):
-    """Agente para dos serpientes. PROVISIONAL: el mismo que el agente 1 hasta tener la
-    variante del entorno con dos serpientes (PLAN.md, apartado 6)."""
-    return snake_agent_1(obs, height, width)
+def snake_agent_2(obs, height=None, width=None):
+    """Agente para dos serpientes: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2:
+    liga de rivales y premio por fruta). Acción con mayor media de Q.
+
+    Identidad: la firma oficial no dice qué serpiente es la nuestra, pero el ejemplo del notebook llama
+    agent(obs, 0) / agent(obs, 1). Si el segundo argumento vale 0 o 1 (un tablero mide al menos 3),
+    es el id. Si no, PROVISIONAL: se supone la serpiente 0 (deducción completa en la fase H).
+    El tamaño del tablero se lee de la observación."""
+    yo = int(height) if height in (0, 1) else 0
+    f = features_duelo(obs, yo)
+    q = np.mean([valores_q(red, f) for red in REDES_2], axis=0)
+    return int(np.argmax(q))
 
 
 REDES_1 = cargar_redes(1)
+REDES_2 = cargar_redes(2)

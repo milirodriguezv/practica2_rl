@@ -1,0 +1,6 @@
+red:d2_fruta_2 vs b1           | gana  59.2 % | empate  11.4 % | pierde  29.4 % | frutas  5.1 /  6.3 | pasos  57.8 |  74.6 s
+                causas: {'empate por choque simultáneo': 114, 'gana por choque': 591, 'gana por tiempo': 1, 'pierde por choque': 281, 'pierde por tiempo': 13}
+
+Ranking (victorias):
+  red:d2_fruta_2: 592
+            b1: 294
