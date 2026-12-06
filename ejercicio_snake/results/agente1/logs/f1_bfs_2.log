@@ -1,0 +1,22 @@
+paso     7341 | episodio   200 | retorno medio (últimos 200)     -7.9 | ε 0.861
+paso    14559 | episodio   400 | retorno medio (últimos 200)     -3.4 | ε 0.723
+paso    21494 | episodio   600 | retorno medio (últimos 200)      1.1 | ε 0.592
+paso    27818 | episodio   800 | retorno medio (últimos 200)      6.7 | ε 0.471
+paso    34300 | episodio  1000 | retorno medio (últimos 200)     11.4 | ε 0.348
+paso    44738 | episodio  1200 | retorno medio (últimos 200)     42.4 | ε 0.150
+paso    68639 | episodio  1400 | retorno medio (últimos 200)    129.3 | ε 0.050
+paso    97496 | episodio  1600 | retorno medio (últimos 200)    150.4 | ε 0.050
+paso   126487 | episodio  1800 | retorno medio (últimos 200)    155.0 | ε 0.050
+paso   154831 | episodio  2000 | retorno medio (últimos 200)    144.2 | ε 0.050
+paso   181067 | episodio  2200 | retorno medio (últimos 200)    131.8 | ε 0.050
+[f1_bfs_2] entrenamiento: 5.4 min, 2325 episodios
+
+f1_bfs_2 (100 partidas por tablero)
+       tablero |        frutas |  choca | max_steps | pasos/fruta | tiempo
+          8x12 |   36.7 ±  6.4 |   100% |        0% |        10.7 |  19.9 s
+           6x6 |   18.7 ±  3.4 |   100% |        0% |         6.0 |   2.5 s
+         15x15 |   62.2 ±  6.1 |    33% |       67% |        15.4 | 111.9 s
+   15x15 obst. |   53.1 ± 17.9 |    19% |       81% |        18.4 | 129.8 s
+ 10x10 periód. |   51.8 ±  6.8 |   100% |        0% |         7.8 |  29.3 s
+ 12x12 obst. 2 |   36.0 ± 18.6 |    73% |       27% |        21.4 |  62.7 s
+ total oficial |  170.7  (suma de 4 tableros oficiales)

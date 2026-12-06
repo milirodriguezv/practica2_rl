@@ -1,0 +1,29 @@
+{
+ "exp": "f2_cola",
+ "seed": 1,
+ "hp": {
+  "total_steps": 200000,
+  "lr": 0.0005,
+  "gamma": 0.99,
+  "buffer_size": 100000,
+  "batch_size": 64,
+  "learning_starts": 5000,
+  "eps_start": 1.0,
+  "eps_end": 0.05,
+  "eps_decay_steps": 50000,
+  "target_update_mode": "hard",
+  "target_update": 1000,
+  "tau": 0.005
+ },
+ "double": false,
+ "hidden": 128,
+ "cfg_tableros": null,
+ "cfg_recompensas": {
+  "gamma": 0.99
+ },
+ "hambre_k": 1.0,
+ "extras": [
+  "cola"
+ ],
+ "minutos_entrenamiento": 6.434034637610117
+}

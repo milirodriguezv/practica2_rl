@@ -1,0 +1,26 @@
+{
+ "validacion": {
+  "8x12": {
+   "frutas_media": 55.64,
+   "frutas_std": 13.992512283360698,
+   "pct_choca": 2.0
+  },
+  "6x6": {
+   "frutas_media": 24.38,
+   "frutas_std": 7.628604066275822,
+   "pct_choca": 0.0
+  },
+  "15x15": {
+   "frutas_media": 61.96,
+   "frutas_std": 4.467482512556709,
+   "pct_choca": 0.0
+  },
+  "15x15 obst.": {
+   "frutas_media": 51.16,
+   "frutas_std": 16.136740687016076,
+   "pct_choca": 0.0
+  }
+ },
+ "banco": {},
+ "nuevos": {}
+}

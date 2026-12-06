@@ -1,0 +1,78 @@
+{
+ "validacion": {
+  "8x12": {
+   "frutas_media": 65.84,
+   "frutas_std": 11.013373688384501,
+   "pct_choca": 5.0
+  },
+  "6x6": {
+   "frutas_media": 29.57,
+   "frutas_std": 4.375511398682444,
+   "pct_choca": 2.0
+  },
+  "15x15": {
+   "frutas_media": 66.9,
+   "frutas_std": 4.904079934095692,
+   "pct_choca": 4.0
+  },
+  "15x15 obst.": {
+   "frutas_media": 58.68,
+   "frutas_std": 15.202552417275198,
+   "pct_choca": 2.0
+  }
+ },
+ "banco": {
+  "8x12": {
+   "frutas_media": 63.83,
+   "frutas_std": 12.420994324127197,
+   "pct_choca": 8.0
+  },
+  "6x6": {
+   "frutas_media": 29.13,
+   "frutas_std": 5.178136730523828,
+   "pct_choca": 2.0
+  },
+  "15x15": {
+   "frutas_media": 67.25,
+   "frutas_std": 3.9884207400924994,
+   "pct_choca": 4.0
+  },
+  "15x15 obst.": {
+   "frutas_media": 56.99,
+   "frutas_std": 16.550223563444696,
+   "pct_choca": 1.0
+  }
+ },
+ "nuevos": {
+  "5x5": {
+   "frutas_media": 19.63,
+   "frutas_std": 2.6745279957405566,
+   "pct_choca": 1.0
+  },
+  "4x15": {
+   "frutas_media": 40.11,
+   "frutas_std": 10.627224473022107,
+   "pct_choca": 4.0
+  },
+  "20x20": {
+   "frutas_media": 61.55,
+   "frutas_std": 3.8219759287572703,
+   "pct_choca": 0.0
+  },
+  "15x15 obst. peri\u00f3d.": {
+   "frutas_media": 81.99,
+   "frutas_std": 14.98298701861548,
+   "pct_choca": 2.0
+  },
+  "15x15 laberinto": {
+   "frutas_media": 18.68,
+   "frutas_std": 13.300285711216883,
+   "pct_choca": 1.0
+  },
+  "12x12 columnas": {
+   "frutas_media": 35.4,
+   "frutas_std": 15.184860881812517,
+   "pct_choca": 5.0
+  }
+ }
+}

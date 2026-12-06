@@ -1,0 +1,10 @@
+
+base_filtro_0 (100 partidas por tablero)
+       tablero |        frutas |  choca | max_steps | pasos/fruta | tiempo
+          8x12 |   46.0 ± 19.8 |     0% |      100% |        21.8 |  82.2 s
+           6x6 |   23.3 ±  7.1 |     0% |       97% |        21.1 |  16.2 s
+         15x15 |   52.4 ± 13.0 |     0% |      100% |        19.1 | 265.6 s
+   15x15 obst. |   25.4 ± 21.3 |     0% |      100% |        39.3 | 289.8 s
+ 10x10 periód. |   75.0 ±  3.5 |     0% |      100% |        13.3 |  78.4 s
+ 12x12 obst. 2 |   11.7 ± 19.1 |     0% |      100% |        85.5 | 150.5 s
+ total oficial |  147.1  (suma de 4 tableros oficiales)
