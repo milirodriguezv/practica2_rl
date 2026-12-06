@@ -16,12 +16,29 @@ import numpy as np
 
 # Direcciones absolutas [fila, columna]: 0 = arriba, 1 = derecha, 2 = abajo, 3 = izquierda
 DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]
-N_FEATURES = 11
+N_FEATURES = 11                  # características base
+
+# Bloques opcionales (fase 4), 3 valores cada uno (izquierda, recto, derecha).
+# Siempre se añaden en este orden, se pidan como se pidan.
+EXTRAS = ("bfs", "cola")
 
 
-# ---------------------------------------------------------------------------
+def ordenar_extras(extras):
+    """Valida los extras y los devuelve en el orden canónico de EXTRAS."""
+    extras = tuple(extras or ())
+    for e in extras:
+        if e not in EXTRAS:
+            raise ValueError(f"característica desconocida: {e} (válidas: {EXTRAS})")
+    return tuple(e for e in EXTRAS if e in extras)
+
+
+def n_features(extras=()):
+    """Longitud del vector de características."""
+    return N_FEATURES + 3 * len(ordenar_extras(extras))
+
+
+
 # Tablero: lo que hace falta saber para decidir si una celda está libre
-# ---------------------------------------------------------------------------
 def crear_tablero(obs, height, width):
     """Resume la observación en un diccionario. Si el entorno no trae periodic o
     board_map (p. ej., una variante futura), se supone tablero normal sin obstáculos."""
@@ -59,20 +76,41 @@ def celda_bloqueada(pos, tab, ocupadas=None):
     return pos in ocupadas
 
 
-def espacio_libre(inicio, tab, ocupadas):
-    """Flood fill (BFS): número de celdas libres alcanzables desde inicio."""
+def distancias(inicio, tab, ocupadas):
+    """BFS desde inicio: {celda libre alcanzable: número de pasos}. Rodea paredes y cuerpo."""
     if celda_bloqueada(inicio, tab, ocupadas):
-        return 0
-    vistas = {inicio}
+        return {}
+    dist = {inicio: 0}
     cola = deque([inicio])
     while cola:
         pos = cola.popleft()
         for d in range(4):
             sig = mover(pos, d, tab)
-            if sig not in vistas and not celda_bloqueada(sig, tab, ocupadas):
-                vistas.add(sig)
+            if sig not in dist and not celda_bloqueada(sig, tab, ocupadas):
+                dist[sig] = dist[pos] + 1
                 cola.append(sig)
-    return len(vistas)
+    return dist
+
+
+def espacio_libre(inicio, tab, ocupadas):
+    """Flood fill: número de celdas libres alcanzables desde inicio."""
+    return len(distancias(inicio, tab, ocupadas))
+
+
+def alcanza_cola(nueva, tab):
+    """True si, tras mover la cabeza a 'nueva', la serpiente puede llegar a su cola.
+
+    Cuerpo después del paso: [nueva] + cuerpo[:-1] (la cola vieja se libera) y la cola
+    nueva es cuerpo[-2]. Si come, la cola no se mueve: el cuerpo es [nueva] + cuerpo y la
+    cola sigue en cuerpo[-1]. La cola es el objetivo, así que no cuenta como obstáculo."""
+    cuerpo = tab["cuerpo"]
+    if len(cuerpo) == 1:
+        return True                          # solo cabeza: no hay cola que perseguir
+    if nueva == tab["fruta"]:
+        resto, cola = cuerpo[:-1], cuerpo[-1]
+    else:
+        resto, cola = cuerpo[:-2], cuerpo[-2]
+    return cola in distancias(nueva, tab, set(resto))
 
 
 def desplazamiento(desde, hasta, tab):
@@ -85,24 +123,27 @@ def desplazamiento(desde, hasta, tab):
     return dr, dc
 
 
-# ---------------------------------------------------------------------------
+
 # Características
-# ---------------------------------------------------------------------------
-def extract_features(obs, height, width):
-    """Vector de 11 características, todas en [0, 1] o {0, 1}:
+def extract_features(obs, height, width, extras=()):
+    """Vector de características, todas en [0, 1] o {0, 1}:
 
     [0:3]  peligro inmediato al girar a la izquierda / seguir recto / girar a la derecha
     [3:7]  fruta delante / detrás / a la izquierda / a la derecha (respecto a la dirección)
     [7:10] espacio libre alcanzable tras cada acción / celdas libres del tablero
     [10]   longitud de la serpiente / celdas libres del tablero
+    Bloques opcionales (en este orden, 3 valores por acción):
+    "bfs"  1 si la acción va por un camino más corto real a la fruta
+    "cola" 1 si tras la acción la cabeza aún puede llegar a su cola (no está encerrada)
     """
+    extras = ordenar_extras(extras)
     tab = crear_tablero(obs, height, width)
     cabeza, d = tab["cuerpo"][0], tab["dir"]
     n_libres = tab["h"] * tab["w"]
     if tab["board_map"] is not None:
         n_libres -= int(tab["board_map"].sum())
 
-    f = np.zeros(N_FEATURES, dtype=np.float32)
+    f = np.zeros(n_features(extras), dtype=np.float32)
 
     # Acción a (0, 1, 2) -> nueva dirección (d + a - 1) % 4, igual que en SnakeEnv.step
     for a in range(3):
@@ -126,4 +167,42 @@ def extract_features(obs, height, width):
         f[5], f[6] = derecha < 0, derecha > 0
 
     f[10] = len(tab["cuerpo"]) / n_libres
+
+    i = N_FEATURES                           # dónde empieza el siguiente bloque opcional
+    nuevas = [mover(cabeza, (d + a - 1) % 4, tab) for a in range(3)]
+    if "bfs" in extras:
+        # Un solo BFS desde la fruta, con el cuerpo actual (sin la cola) y la cabeza como
+        # obstáculos. dist[celda] = pasos que faltan hasta la fruta desde esa celda.
+        if tab["fruta"][0] >= 0:
+            dist = distancias(tab["fruta"], tab, tab["ocupadas"] | {cabeza})
+            d_acc = [dist.get(n) if not f[a] else None for a, n in enumerate(nuevas)]
+            validas = [x for x in d_acc if x is not None]
+            if validas:                      # si la fruta no es alcanzable, el bloque queda a 0
+                mejor = min(validas)
+                for a in range(3):
+                    f[i + a] = d_acc[a] == mejor
+        i += 3
+    if "cola" in extras:
+        for a in range(3):
+            f[i + a] = (not f[a]) and alcanza_cola(nuevas[a], tab)
+        i += 3
     return f
+
+
+# Filtro de seguridad (fase 7, D8): se pone encima de cualquier red, sin reentrenar
+def filtro_seguridad(q, f):
+    """Elige la acción con mayor Q, pero solo entre las seguras.
+
+    q: Q(s, ·), 3 valores.  f: características con extras=("bfs", "cola") (17 valores).
+    1. Seguras = las que dejan la cola alcanzable (f[14:17]): con ellas no se encierra.
+    2. Si no hay ninguna: las que no chocan (f[0:3] == 0), y de ellas la de MÁS espacio
+       (f[7:10]): ya está encerrada y lo mejor es durar lo máximo posible.
+    3. Si todas chocan: la de mayor Q (da igual, va a perder)."""
+    q = np.asarray(q, dtype=np.float64)
+    seguras = [a for a in range(3) if f[14 + a] == 1]
+    if seguras:
+        return int(max(seguras, key=lambda a: q[a]))
+    no_chocan = [a for a in range(3) if f[a] == 0]
+    if no_chocan:
+        return int(max(no_chocan, key=lambda a: (f[7 + a], q[a])))   # desempate por Q
+    return int(np.argmax(q))
