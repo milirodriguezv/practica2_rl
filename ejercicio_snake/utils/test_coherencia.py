@@ -11,6 +11,9 @@ Lanzarlo SIEMPRE antes de entregar y después de cada exportación.
      de la entrega = las de agente2/features_duelo.py; los pesos a2_* = sus checkpoints (como en 2); y
      snake_agent_2(obs, yo) elige la misma acción que AGENTE_2_ENTREGA en PyTorch. La llamada con dos
      argumentos es la del ejemplo del notebook.
+  4. Protección: con la observación FINAL de un duelo (una serpiente muerta, longitud 0) snake_agent_2
+     devuelve un int sin pasar por el try/except; y al terminar todas las pruebas snake_agents.ERRORES = 0
+     (la protección no ha tenido que actuar en ningún caso normal).
 
 Uso:
     python3 ejercicio_snake/utils/test_coherencia.py [--n 2000]
@@ -132,6 +135,24 @@ def test_agente_2(lista):
     return ok and iguales == len(pares) and tipos_ok
 
 
+def test_proteccion():
+    """Juega duelos B2 contra B3 hasta que una serpiente muere y llama a la entrega con la obs final."""
+    env = TwoSnakeGymEnv(rows=8, cols=8, max_steps=200)
+    finales = []
+    for seed in range(20):
+        obs, _ = env.reset(seed=seed)
+        while True:
+            obs, _, terminated, truncated, info = env.step(np.array([AGENTES["b2"](obs, 0), AGENTES["b3"](obs, 1)]))
+            if terminated or truncated:
+                break
+        if not all(info["alive"]):
+            finales.append(obs)
+    tipos_ok = all(type(snake_agents.snake_agent_2(o, y)) is int for o in finales for y in (0, 1, 8))
+    print(f"4. Observación final ({len(finales)} partidas con una serpiente muerta): devuelve int: {tipos_ok}; "
+          f"errores capturados por la protección: {snake_agents.ERRORES}")
+    return tipos_ok and len(finales) > 0 and snake_agents.ERRORES == 0
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--n", type=int, default=2000, help="número de observaciones")
@@ -140,5 +161,6 @@ if __name__ == "__main__":
     ok = test_caracteristicas(lista)
     ok &= test_pesos(np.stack([snake_agents.extract_features(o, h, w) for o, h, w in lista]), agente=1)
     ok &= test_agente_2(observaciones_duelo(a.n // 2))
+    ok &= test_proteccion()
     print("TODO COINCIDE" if ok else "HAY DIFERENCIAS: no entregar así")
     sys.exit(0 if ok else 1)

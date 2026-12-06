@@ -1,0 +1,8 @@
+ens:f1_self contra            b0: gana  88.7 % | empate 10.6 % | pierde   0.7 % | frutas  1.1 /  1.5
+ens:f1_self contra            b1: gana  68.6 % | empate 11.9 % | pierde  19.5 % | frutas  5.6 /  6.0
+ens:f1_self contra            b4: gana  62.2 % | empate  0.5 % | pierde  37.3 % | frutas 10.1 /  8.3
+ens:f1_self contra  red:c_base_0: gana  69.5 % | empate  3.6 % | pierde  26.9 % | frutas  9.5 /  1.6
+ens:f1_self contra            b3: gana  71.6 % | empate  0.3 % | pierde  28.1 % | frutas 10.2 / 10.2
+ens:f1_self contra  red:c_base_2: gana  66.7 % | empate  0.0 % | pierde  33.3 % | frutas 11.1 /  2.1
+ens:f1_self contra  ens:d2_fruta: gana  50.2 % | empate  1.4 % | pierde  48.4 % | frutas 11.3 / 11.5
+media nunca vistos: 72.25

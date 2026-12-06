@@ -9,7 +9,8 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
   3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
      (agente2/agentes.py) y de las características (agente2/features_duelo.py),
-  4. los agentes de la entrega.
+  4. la identidad en el duelo: qué serpiente es la nuestra, deducida entre llamadas,
+  5. los agentes de la entrega.
 """
 
 import os
@@ -304,28 +305,129 @@ def features_duelo(obs, yo):
     return f
 
 
-# 4. Agentes de la entrega
+# 4. Identidad en el duelo
+#    La firma oficial snake_agent_2(obs, height, width) no dice qué serpiente controlamos. Se deduce
+#    recordando la acción que devolvimos: en el paso siguiente, nuestra serpiente es aquella cuya
+#    dirección cambió según esa acción, direction_nueva = (direction_anterior + acción − 1) % 4.
+#    Si las dos serpientes giraron igual, sigue la duda y se resuelve en un paso posterior.
+#    Si el mismo programa controla las dos serpientes (agent_0(obs), agent_1(obs) con la misma obs),
+#    cada llamada sobre la misma observación es un jugador distinto, con su propia memoria.
 
-def snake_agent_1(obs, height, width):
-    """Agente para una serpiente: acción con mayor Q (greedy, determinista).
-    Con varias redes, Q es la media de todas."""
+_firma_actual = None    # firma de la última observación recibida
+_n_llamada = 0          # cuántas llamadas ha habido ya con esa observación (0 = primer jugador)
+_memoria = {}           # n_llamada -> {"firma": de la obs anterior, "accion": la devuelta, "candidatos": {0, 1}}
+
+
+def _firma(obs):
+    """Resumen de la observación: cabezas, direcciones, longitudes, fruta y tamaño del tablero."""
+    return (tuple(int(v) for v in obs["head_0"]), tuple(int(v) for v in obs["head_1"]),
+            int(obs["direction_0"]), int(obs["direction_1"]), int(obs["length_0"]), int(obs["length_1"]),
+            tuple(int(v) for v in obs["fruit"]), int(obs["height"]), int(obs["width"]), int(obs["periodic"]))
+
+
+def _es_paso_siguiente(prev, actual):
+    """True si 'actual' sale de 'prev' en un paso de la misma partida: cada cabeza avanzó una casilla
+    en su nueva dirección. Si no, ha empezado una partida nueva."""
+    h, w, periodic = actual[7], actual[8], actual[9]
+    if prev[7:] != actual[7:]:
+        return False
+    for j in (0, 1):
+        df, dc = DIRS[actual[2 + j]]
+        f, c = prev[j][0] + df, prev[j][1] + dc
+        if periodic:
+            f, c = f % h, c % w
+        if (f, c) != actual[j]:
+            return False
+    return True
+
+
+def candidatos_identidad(obs):
+    """Serpientes (0, 1 o las dos) que pueden ser la nuestra en esta llamada. Actualiza la memoria."""
+    global _firma_actual, _n_llamada
+    firma = _firma(obs)
+    if firma == _firma_actual:
+        _n_llamada += 1             # otra llamada con la misma obs: el otro jugador
+    else:
+        _firma_actual, _n_llamada = firma, 0
+    m = _memoria.get(_n_llamada)
+    if m is None or not _es_paso_siguiente(m["firma"], firma):
+        m = {"candidatos": {0, 1}}  # partida nueva: puede ser cualquiera de las dos
+    else:
+        prev_dirs = (m["firma"][2], m["firma"][3])
+        m["candidatos"] = {j for j in m["candidatos"] if firma[2 + j] == (prev_dirs[j] + m["accion"] - 1) % 4}
+        if not m["candidatos"]:     # no debería pasar; por si acaso, se vuelve a empezar
+            m["candidatos"] = {0, 1}
+    m["firma"] = firma
+    _memoria[_n_llamada] = m
+    return m
+
+
+# 5. Agentes de la entrega
+
+# Protección: si algo falla dentro del agente (una observación inesperada, p. ej. la final con una
+# serpiente muerta), se devuelve 1 (recto) en lugar de romper el programa del torneo. ERRORES cuenta
+# cuántas veces ha pasado: nuestras pruebas comprueban que sigue en 0 (así un fallo no queda oculto).
+ACCION_POR_DEFECTO = 1
+ERRORES = 0
+
+
+def _accion_1(obs, height, width):
+    """Agente 1: acción con mayor Q (greedy, determinista). Q es la media de las redes del ensamble."""
     f = extract_features(obs, height, width)
     q = np.mean([valores_q(red, f) for red in REDES_1], axis=0)
     return int(np.argmax(q))
 
 
-def snake_agent_2(obs, height=None, width=None):
-    """Agente para dos serpientes: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2:
-    liga de rivales y premio por fruta). Acción con mayor media de Q.
-
-    Identidad: la firma oficial no dice qué serpiente es la nuestra, pero el ejemplo del notebook llama
-    agent(obs, 0) / agent(obs, 1). Si el segundo argumento vale 0 o 1 (un tablero mide al menos 3),
-    es el id. Si no, PROVISIONAL: se supone la serpiente 0 (deducción completa en la fase H).
-    El tamaño del tablero se lee de la observación."""
-    yo = int(height) if height in (0, 1) else 0
+def q_duelo(obs, yo):
+    """Q(s, ·) del ensamble de 3 redes (media) visto desde la serpiente 'yo'."""
     f = features_duelo(obs, yo)
-    q = np.mean([valores_q(red, f) for red in REDES_2], axis=0)
-    return int(np.argmax(q))
+    return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
+
+
+def _accion_2(obs, height, width):
+    """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2: liga de rivales y
+    premio por fruta). Acción con mayor media de Q.
+
+    Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
+    ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
+    de la sección 4. Mientras haya duda entre las dos serpientes, se elige la acción cuyo peor Q (el
+    mínimo entre los dos casos) es mayor: una acción buena sea cual sea la nuestra.
+    El tamaño del tablero se lee de la observación."""
+    if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
+        return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
+    if height in (0, 1):
+        return int(np.argmax(q_duelo(obs, int(height))))
+    m = candidatos_identidad(obs)
+    candidatos = m["candidatos"]
+    if len(candidatos) == 2 and _n_llamada == 1:
+        # 2.ª llamada con la misma obs: controlamos las dos serpientes. Sin esto, las dos llamadas
+        # dudarían igual, elegirían la misma acción y la duda no se resolvería nunca. Se supone el
+        # orden del notebook (agent_0 y después agent_1); si fuera otro, el filtro lo corrige.
+        candidatos = {1}
+    q = np.min([q_duelo(obs, yo) for yo in sorted(candidatos)], axis=0)
+    m["accion"] = int(np.argmax(q))
+    return m["accion"]
+
+
+def snake_agent_1(obs, height, width):
+    """Agente para una serpiente. Devuelve 0 (izquierda), 1 (recto) o 2 (derecha)."""
+    global ERRORES
+    try:
+        return _accion_1(obs, height, width)
+    except Exception:
+        ERRORES += 1
+        return ACCION_POR_DEFECTO
+
+
+def snake_agent_2(obs, height=None, width=None):
+    """Agente para dos serpientes. Devuelve 0 (izquierda), 1 (recto) o 2 (derecha)."""
+    global ERRORES
+    try:
+        return _accion_2(obs, height, width)
+    except Exception:
+        ERRORES += 1
+        _memoria.clear()               # memoria a medias: se empieza de cero en la llamada siguiente
+        return ACCION_POR_DEFECTO
 
 
 REDES_1 = cargar_redes(1)

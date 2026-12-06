@@ -1,0 +1,32 @@
+1. Acierto de la identidad (firma oficial, sin id)
+ contra b3, lado 0 y lado 1:
+   pasos: 52445 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.1, mediana 1, máximo 5
+   pasos: 53467 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.1, mediana 1, máximo 5
+ contra b4, lado 0 y lado 1:
+   pasos: 52616 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.1, mediana 1, máximo 5
+   pasos: 54009 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.1, mediana 1, máximo 5
+ contra b2r, lado 0 y lado 1:
+   pasos: 27065 | identidad resuelta y correcta  96.4 % | duda  3.6 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.0, mediana 1, máximo 7
+   pasos: 26852 | identidad resuelta y correcta  96.3 % | duda  3.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.0, mediana 1, máximo 7
+ contra red:c_base_0, lado 0 y lado 1:
+   pasos: 54795 | identidad resuelta y correcta  97.4 % | duda  2.6 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.9, mediana 3, máximo 10
+   pasos: 54253 | identidad resuelta y correcta  97.4 % | duda  2.6 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.9, mediana 3, máximo 10
+ contra sí misma (las dos serpientes sin id, mismo módulo):
+   pasos: 126324 | identidad resuelta y correcta  97.5 % | duda  2.5 % | ERRÓNEA 0
+   pasos hasta resolver: media 3.2, mediana 3, máximo 9
+
+2. Victorias: sin id frente a con id (mismas semillas)
+   contra           b3: sin id gana  68.8 % (empate  0.0 %) | con id gana  69.0 % (empate  0.1 %)
+   contra           b4: sin id gana  66.1 % (empate  0.1 %) | con id gana  67.1 % (empate  0.2 %)
+   contra          b2r: sin id gana  91.4 % (empate  1.4 %) | con id gana  91.0 % (empate  1.5 %)
+   contra red:c_base_0: sin id gana  67.0 % (empate 17.2 %) | con id gana  75.6 % (empate  5.4 %)
+
+OK: ninguna identidad errónea
