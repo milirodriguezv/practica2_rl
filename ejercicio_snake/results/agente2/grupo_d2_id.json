@@ -1,0 +1,103 @@
+{
+ "v0": {
+  "n": 1000,
+  "pct_gana": 81.8,
+  "pct_pierde": 0.8,
+  "pct_empate": 17.4,
+  "causas": {
+   "empate por choque simult\u00e1neo": 174,
+   "gana por choque": 818,
+   "pierde por choque": 8
+  },
+  "frutas_a": 3.273,
+  "frutas_b": 0.362,
+  "pasos_medios": 22.066
+ },
+ "codicioso": {
+  "n": 1000,
+  "pct_gana": 73.2,
+  "pct_pierde": 11.5,
+  "pct_empate": 15.3,
+  "causas": {
+   "empate por choque simult\u00e1neo": 153,
+   "gana por choque": 732,
+   "pierde por choque": 112,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 4.946,
+  "frutas_b": 5.303,
+  "pasos_medios": 50.31
+ },
+ "aleat_seguro": {
+  "n": 1000,
+  "pct_gana": 91.9,
+  "pct_pierde": 1.1,
+  "pct_empate": 7.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 70,
+   "gana por choque": 917,
+   "gana por choque simult\u00e1neo": 1,
+   "gana por tiempo": 1,
+   "pierde por choque": 11
+  },
+  "frutas_a": 5.956,
+  "frutas_b": 0.796,
+  "pasos_medios": 46.952
+ },
+ "b1": {
+  "n": 1000,
+  "pct_gana": 67.7,
+  "pct_pierde": 16.5,
+  "pct_empate": 15.8,
+  "causas": {
+   "empate por choque simult\u00e1neo": 157,
+   "empate por tiempo": 1,
+   "gana por choque": 676,
+   "gana por tiempo": 1,
+   "pierde por choque": 143,
+   "pierde por tiempo": 22
+  },
+  "frutas_a": 5.267,
+  "frutas_b": 5.624,
+  "pasos_medios": 55.086
+ },
+ "b4": {
+  "n": 1000,
+  "pct_gana": 67.1,
+  "pct_pierde": 32.7,
+  "pct_empate": 0.2,
+  "causas": {
+   "empate por tiempo": 2,
+   "gana por choque": 656,
+   "gana por choque simult\u00e1neo": 1,
+   "gana por tiempo": 14,
+   "pierde por choque": 308,
+   "pierde por tiempo": 19
+  },
+  "frutas_a": 10.667,
+  "frutas_b": 8.502,
+  "pasos_medios": 107.854
+ },
+ "red:c_base_0": {
+  "n": 1000,
+  "pct_gana": 75.6,
+  "pct_pierde": 19.0,
+  "pct_empate": 5.4,
+  "causas": {
+   "empate por choque simult\u00e1neo": 4,
+   "empate por tiempo": 50,
+   "gana por choque": 682,
+   "gana por tiempo": 74,
+   "pierde por choque": 190
+  },
+  "frutas_a": 8.259,
+  "frutas_b": 1.361,
+  "pasos_medios": 91.655
+ },
+ "pct_gana_medio": 76.21666666666668,
+ "pct_empate_medio": 10.183333333333334,
+ "agente": "d2_id",
+ "n": 1000,
+ "max_steps": 200
+}

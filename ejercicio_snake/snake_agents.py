@@ -384,29 +384,56 @@ def q_duelo(obs, yo):
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
 
+def filtro_g1(q, analisis):
+    """Filtro de seguridad (fase G1; copia de filtro_g en agente2/agentes.py con con_espacio=False).
+    Elige por niveles y, dentro del mejor nivel que no esté vacío, la acción de mayor Q:
+      1. no choca y sin riesgo de choque de cabeza (la cabeza del rival puede llegar a esa celda y
+         mide >= que yo: si entramos los dos, pierdo o morimos los dos, que también es perder);
+      2. no choca.
+    Si todas chocan, la de mayor Q (se pierde igual).
+    'analisis' = una lista con la salida de analizar_acciones para cada serpiente que puedo ser: con
+    duda de identidad, una acción solo pasa un nivel si lo pasa desde los dos puntos de vista."""
+    def no_choca(a):
+        return all(acc[a] is not None for acc in analisis)
+
+    def sin_riesgo(a):
+        return no_choca(a) and not any(acc[a]["riesgo"] for acc in analisis)
+
+    for nivel in (sin_riesgo, no_choca):
+        candidatas = [a for a in range(3) if nivel(a)]
+        if candidatas:
+            return int(max(candidatas, key=lambda a: q[a]))
+    return int(np.argmax(q))
+
+
 def _accion_2(obs, height, width):
     """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2: liga de rivales y
-    premio por fruta). Acción con mayor media de Q.
+    premio por fruta) + filtro de seguridad G1 (no entrar donde la cabeza del rival puede llegar si
+    mide >= que yo).
 
     Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
     ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
-    de la sección 4. Mientras haya duda entre las dos serpientes, se elige la acción cuyo peor Q (el
-    mínimo entre los dos casos) es mayor: una acción buena sea cual sea la nuestra.
+    de la sección 4. Mientras haya duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
+    acción buena sea cual sea la nuestra) y el filtro exige seguridad desde los dos puntos de vista.
     El tamaño del tablero se lee de la observación."""
     if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
         return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
     if height in (0, 1):
-        return int(np.argmax(q_duelo(obs, int(height))))
-    m = candidatos_identidad(obs)
-    candidatos = m["candidatos"]
-    if len(candidatos) == 2 and _n_llamada == 1:
-        # 2.ª llamada con la misma obs: controlamos las dos serpientes. Sin esto, las dos llamadas
-        # dudarían igual, elegirían la misma acción y la duda no se resolvería nunca. Se supone el
-        # orden del notebook (agent_0 y después agent_1); si fuera otro, el filtro lo corrige.
-        candidatos = {1}
-    q = np.min([q_duelo(obs, yo) for yo in sorted(candidatos)], axis=0)
-    m["accion"] = int(np.argmax(q))
-    return m["accion"]
+        candidatos = [int(height)]
+        m = None
+    else:
+        m = candidatos_identidad(obs)
+        candidatos = sorted(m["candidatos"])
+        if len(candidatos) == 2 and _n_llamada == 1:
+            # 2.ª llamada con la misma obs: controlamos las dos serpientes. Sin esto, las dos llamadas
+            # dudarían igual, elegirían la misma acción y la duda no se resolvería nunca. Se supone el
+            # orden del notebook (agent_0 y después agent_1); si fuera otro, el filtro lo corrige.
+            candidatos = [1]
+    q = np.min([q_duelo(obs, yo) for yo in candidatos], axis=0)
+    accion = filtro_g1(q, [analizar_acciones(obs, yo)[0] for yo in candidatos])
+    if m is not None:
+        m["accion"] = accion
+    return accion
 
 
 def snake_agent_1(obs, height, width):

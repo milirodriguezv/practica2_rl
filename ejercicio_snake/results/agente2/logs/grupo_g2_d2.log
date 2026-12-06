@@ -1,0 +1,14 @@
+g2_d2 contra el grupo de decisión (1000 partidas por rival, max_steps = 200):
+   contra            v0: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  4.0 /  0.5 |   22 s
+                        causas: {'gana por choque': 1000}
+   contra     codicioso: gana  81.5 % | empate  0.8 % | pierde  17.7 % | frutas  5.5 /  6.3 |   48 s
+                        causas: {'empate por choque simultáneo': 8, 'gana por choque': 815, 'pierde por choque': 177}
+   contra  aleat_seguro: gana  99.7 % | empate  0.2 % | pierde   0.1 % | frutas  6.6 /  0.9 |   42 s
+                        causas: {'empate por choque simultáneo': 2, 'gana por choque': 994, 'gana por tiempo': 3, 'pierde por choque': 1}
+   contra            b1: gana  77.1 % | empate  1.0 % | pierde  21.9 % | frutas  5.8 /  6.5 |   63 s
+                        causas: {'empate por choque simultáneo': 10, 'gana por choque': 768, 'gana por choque simultáneo': 1, 'gana por tiempo': 2, 'pierde por choque': 211, 'pierde por tiempo': 8}
+   contra            b4: gana  60.0 % | empate  0.1 % | pierde  39.9 % | frutas 10.1 /  8.1 |   93 s
+                        causas: {'empate por tiempo': 1, 'gana por choque': 589, 'gana por tiempo': 11, 'pierde por choque': 376, 'pierde por tiempo': 23}
+   contra  red:c_base_0: gana  65.3 % | empate 11.0 % | pierde  23.7 % | frutas  7.6 /  1.2 |  121 s
+                        causas: {'empate por tiempo': 110, 'gana por choque': 601, 'gana por tiempo': 52, 'pierde por choque': 237}
+   MEDIA: gana 80.6 % | empate 2.2 %

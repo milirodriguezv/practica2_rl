@@ -11,6 +11,17 @@ AGENTES reúne los que se pueden usar por nombre en torneo.py.
   B3  heurística de duelo, sin red: seguridad, fruta solo si llego antes, si no, territorio.
   B4  agresivo: si soy más largo, voy a por la cabeza del rival; si no, juega como B3 (fase D).
   b2r, b3r  B2 y B3 con un 5 % de acciones al azar (para que una red no memorice sus manías).
+
+Rivales "tipo compañeros" (paso 1 de la hoja de ruta, PLAN.md 6.5): imitan lo que pueden traer otros grupos.
+  v0           agent_v0 del profesor: recto y gira a la derecha antes del borde; no ve nada más.
+  codicioso    el heurístico del agente 1 (seguro, luego lo más cerca posible de la fruta) con el rival como pared.
+  aleat_seguro una acción al azar entre las que no chocan (rival como pared).
+  entrega      snake_agent_2 de snake_agents.py con la FIRMA OFICIAL (obs, 8, 8): lo que se entrega de verdad.
+
+Fase G (paso 2 de la hoja de ruta): filtro de seguridad encima de las Q de la entrega, con el id explícito.
+  d2_id        la red de la entrega (ens:d2_fruta en NumPy) con el id explícito, sin filtro (referencia)
+  g1_d2        + filtro de riesgo: evitar la celda a la que puede llegar la cabeza del rival si mide >= que yo
+  g2_d2        + filtro de riesgo y de espacio (no meterme donde quedan menos celdas libres que mi longitud)
 """
 
 import os
@@ -23,6 +34,7 @@ sys.path.insert(0, RAIZ)
 
 import snake_agents
 from agente2.duelo import perspectiva
+from utils.baselines import agent_v0, agente_heuristico
 from utils.tablero import celda_bloqueada, crear_tablero, distancias, mover
 
 _rng = np.random.default_rng(0)
@@ -236,6 +248,64 @@ def con_ruido(agente, epsilon=0.1, seed=0):
     return ruidoso
 
 
+# Rivales tipo compañeros
+def v0(obs, yo):
+    """agent_v0 del profesor, sin ver al rival: lo más simple que puede entregar un grupo."""
+    return agent_v0(perspectiva(obs, yo), int(obs["height"]), int(obs["width"]))
+
+
+def codicioso(obs, yo):
+    """Heurístico del agente 1 con el rival como pared: primero no encerrarse, luego ir a la fruta
+    (distancia Manhattan, sin pensar en si el rival llega antes)."""
+    return agente_heuristico(con_rival(obs, yo), int(obs["height"]), int(obs["width"]))
+
+
+def aleat_seguro(obs, yo):
+    """Al azar entre las acciones que no chocan (rival como pared). Si todas chocan, recto."""
+    p = con_rival(obs, yo)
+    tab = crear_tablero(p, int(obs["height"]), int(obs["width"]))
+    cabeza, d = tab["cuerpo"][0], tab["dir"]
+    seguras = [a for a in range(3) if not celda_bloqueada(mover(cabeza, (d + a - 1) % 4, tab), tab)]
+    return int(_rng.choice(seguras)) if seguras else 1
+
+
+def entrega(obs, yo):
+    """La entrega tal cual, con la firma oficial: no recibe 'yo', lo deduce (fase H)."""
+    return snake_agents.snake_agent_2(obs, int(obs["height"]), int(obs["width"]))
+
+
+# Fase G: filtro de seguridad encima de la red
+def filtro_g(q, acciones, largo, con_espacio):
+    """Elige la acción por niveles de seguridad; dentro del mejor nivel que no esté vacío, la de mayor Q.
+      1. (solo si con_espacio) no choca, sin riesgo de choque de cabeza y espacio libre >= mi longitud;
+      2. no choca y sin riesgo de choque de cabeza (el rival puede llegar a esa celda y mide >= que yo);
+      3. no choca.
+    Si todas chocan, la de mayor Q (se pierde igual). 'acciones' es la salida de analizar_acciones."""
+    niveles = []
+    if con_espacio:
+        niveles.append([a for a, x in enumerate(acciones) if x and not x["riesgo"] and x["espacio"] >= largo])
+    niveles.append([a for a, x in enumerate(acciones) if x and not x["riesgo"]])
+    niveles.append([a for a, x in enumerate(acciones) if x])
+    for candidatas in niveles:
+        if candidatas:
+            return int(max(candidatas, key=lambda a: q[a]))
+    return int(np.argmax(q))
+
+
+def con_filtro_g(con_espacio):
+    """Agente = Q del ensamble de la entrega (snake_agents.q_duelo, con el id explícito) + filtro_g."""
+    def agente(obs, yo):
+        q = snake_agents.q_duelo(obs, yo)
+        acciones, ctx = analizar_acciones(obs, yo)
+        return filtro_g(q, acciones, len(ctx["tab"]["cuerpo"]), con_espacio)
+    return agente
+
+
+def d2_id(obs, yo):
+    """La red de la entrega con el id explícito y sin filtro (referencia para medir G)."""
+    return int(np.argmax(snake_agents.q_duelo(obs, yo)))
+
+
 AGENTES = {
     "aleatorio": aleatorio,
     "b0": b0_ciego,
@@ -245,4 +315,11 @@ AGENTES = {
     "b4": b4_agresivo,
     "b2r": con_ruido(b2_filtro, 0.05, seed=2),   # 5 %: con 10 % chocaban demasiado (B3 les ganaba ~90 %)
     "b3r": con_ruido(b3_duelo, 0.05, seed=3),
+    "v0": v0,
+    "codicioso": codicioso,
+    "aleat_seguro": aleat_seguro,
+    "entrega": entrega,
+    "d2_id": d2_id,
+    "g1_d2": con_filtro_g(con_espacio=False),
+    "g2_d2": con_filtro_g(con_espacio=True),
 }

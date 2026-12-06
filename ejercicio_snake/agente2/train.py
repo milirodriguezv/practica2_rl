@@ -32,7 +32,7 @@ sys.path.insert(0, RAIZ)
 
 from utils.rutas import checkpoints, resultados   # también añade ejercicio_dqn/ al path
 from dqn import QNetwork, device, train_dqn
-from agente2.agentes import AGENTES
+from agente2.agentes import AGENTES, analizar_acciones, filtro_g
 from agente2.duelo import DuelEnv
 from agente2.features_duelo import N_FEATURES_DUELO, features_duelo
 from agente2.torneo import enfrentar
@@ -81,8 +81,28 @@ def cargar_redes(nombres, carpeta=None):
     return redes
 
 
+def agente_g1(redes):
+    """Como agente_desde_redes, pero con el filtro de seguridad G1 (agentes.filtro_g sin espacio) encima."""
+    for red in redes:
+        red.eval()
+
+    def agente(obs, yo):
+        x = torch.as_tensor(features_duelo(obs, yo), device=device).unsqueeze(0)
+        with torch.no_grad():
+            q = (sum(red(x)[0] for red in redes) / len(redes)).cpu().numpy()
+        acciones, ctx = analizar_acciones(obs, yo)
+        return filtro_g(q, acciones, len(ctx["tab"]["cuerpo"]), con_espacio=False)
+
+    return agente
+
+
 def agente_por_nombre(nombre):
-    """'b3' (agentes.py), 'red:c_base_0' (una red) o 'ens:c_base' (media de las semillas 0, 1 y 2)."""
+    """'b3' (agentes.py), 'red:c_base_0' (una red), 'ens:c_base' (media de las semillas 0, 1 y 2) o
+    'g1:ens:d2_fruta' / 'g1:red:...' (la red o el ensamble con el filtro G1 encima)."""
+    if nombre.startswith("g1:"):
+        nombre = nombre[3:]
+        semillas = [nombre[4:]] if nombre.startswith("red:") else [f"{nombre[4:]}_{s}" for s in range(3)]
+        return agente_g1(cargar_redes(semillas))
     if nombre.startswith("red:"):
         return agente_desde_redes(cargar_redes([nombre[4:]]))
     if nombre.startswith("ens:"):
