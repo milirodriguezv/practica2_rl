@@ -9,8 +9,9 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
   3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
      (agente2/agentes.py) y de las características (agente2/features_duelo.py),
-  4. la memoria de la partida en el duelo: qué serpiente es la nuestra y situaciones ya vistas (bucles),
-  5. los agentes de la entrega.
+  4. la búsqueda que mira K jugadas por delante (copia de agente2/busqueda.py, fase G3),
+  5. la memoria de la partida en el duelo: qué serpiente es la nuestra y situaciones ya vistas (bucles),
+  6. los agentes de la entrega.
 """
 
 import os
@@ -305,7 +306,119 @@ def features_duelo(obs, yo):
     return f
 
 
-# 4. Memoria de la partida en el duelo: identidad y bucles
+# 4. Búsqueda: mirar K jugadas por delante (fase G3; copia de agente2/busqueda.py, que se comprueba contra el
+#    entorno en agente2/test_busqueda.py; utils/test_coherencia.py comprueba que la entrega elige igual)
+#    horizonte(a) = cuántas jugadas (hasta K) aseguro sobrevivir empezando por la acción a, haga lo que haga
+#    el rival: minimax en el que yo elijo lo MEJOR para mí y el rival lo PEOR para mí.
+#      f(e, a, b, k) = 0 si muero (o morimos los dos sin ser yo más largo); k si muere solo el rival (o los
+#                      dos siendo yo más largo); si no, 1 + V(estado siguiente, k − 1)
+#      V(e, k)       = máx. sobre mis acciones a de [mín. sobre las del rival b de f(e, a, b, k)];  V(·, 0) = 0
+#    Poda: el mínimo para en cuanto una respuesta me mata; el máximo, en cuanto una acción llega a k.
+#    La fruta que aparece tras comer es desconocida: en la simulación la fruta desaparece.
+
+K_BUSQUEDA = 5          # 1,3 ms por acción de media (3 ms como máximo); K = 1 equivale al filtro G1
+SIN_FRUTA = (-1, -1)
+
+
+def estado_desde_obs(obs, yo):
+    """Cuerpos (listas de celdas, cabeza primero) y direcciones: índice 0 = yo, 1 = el rival."""
+    rival = 1 - yo
+
+    def cuerpo(j):
+        n = int(obs[f"length_{j}"])
+        return [tuple(int(v) for v in seg) for seg in obs[f"snake_body_{j}"][:n]]
+
+    return {
+        "cuerpos": (cuerpo(yo), cuerpo(rival)),
+        "dirs": (int(obs[f"direction_{yo}"]), int(obs[f"direction_{rival}"])),
+        "fruta": tuple(int(v) for v in obs["fruit"]),
+        "h": int(obs["height"]),
+        "w": int(obs["width"]),
+        "periodic": bool(int(obs["periodic"])),
+    }
+
+
+def simular_paso(e, a_mia, a_rival):
+    """Un paso del duelo con las reglas de double_snake.py: (estado siguiente o None, muero, muere_rival).
+      1. Las dos cabezas avanzan a la vez en su nueva dirección (dir + acción − 1) % 4.
+      2. Cada serpiente come si su cabeza llega a la fruta.
+      3. Bloquean los dos cuerpos enteros (cabeza incluida), salvo la cola de cada serpiente que NO come.
+      4. Muere quien sale del tablero o entra en un cuerpo que bloquea (intercambio de celdas: las dos).
+      5. Misma celda de destino: sobrevive la más larga; si miden igual, mueren las dos."""
+    h, w = e["h"], e["w"]
+    nuevas, dentro, dirs = [], [], []
+    for j, a in ((0, a_mia), (1, a_rival)):
+        d = (e["dirs"][j] + a - 1) % 4
+        r, c = e["cuerpos"][j][0]
+        r, c = r + DIRS[d][0], c + DIRS[d][1]
+        if e["periodic"]:
+            r, c = r % h, c % w
+        nuevas.append((r, c))
+        dentro.append(0 <= r < h and 0 <= c < w)
+        dirs.append(d)
+
+    come = [dentro[j] and nuevas[j] == e["fruta"] for j in (0, 1)]
+    bloquea = set()
+    for j, cuerpo in enumerate(e["cuerpos"]):
+        bloquea.update(cuerpo if come[j] else cuerpo[:-1])
+    muere = [not dentro[j] or nuevas[j] in bloquea for j in (0, 1)]
+
+    if dentro[0] and dentro[1] and nuevas[0] == nuevas[1]:
+        largo_0, largo_1 = len(e["cuerpos"][0]), len(e["cuerpos"][1])
+        if largo_0 > largo_1:
+            muere[1] = True
+        elif largo_1 > largo_0:
+            muere[0] = True
+        else:
+            muere[0] = muere[1] = True
+
+    if muere[0] or muere[1]:
+        return None, muere[0], muere[1]
+    cuerpos = tuple([nuevas[j]] + (cuerpo if come[j] else cuerpo[:-1]) for j, cuerpo in enumerate(e["cuerpos"]))
+    fruta = SIN_FRUTA if (come[0] or come[1]) else e["fruta"]
+    return {**e, "cuerpos": cuerpos, "dirs": tuple(dirs), "fruta": fruta}, False, False
+
+
+def _f(e, a, b, k):
+    sig, muero, muere_rival = simular_paso(e, a, b)
+    if muero and muere_rival:                          # morimos los dos: gana la más larga
+        return k if len(e["cuerpos"][0]) > len(e["cuerpos"][1]) else 0
+    if muero:
+        return 0
+    if muere_rival:
+        return k
+    return 1 + _V(sig, k - 1)
+
+
+def _peor_respuesta(e, a, k):
+    """mín. sobre las 3 acciones del rival de f(e, a, b, k)."""
+    peor = k
+    for b in range(3):
+        peor = min(peor, _f(e, a, b, k))
+        if peor == 0:
+            break
+    return peor
+
+
+def _V(e, k):
+    """máx. sobre mis 3 acciones de la peor respuesta del rival."""
+    if k == 0:
+        return 0
+    mejor = 0
+    for a in range(3):
+        mejor = max(mejor, _peor_respuesta(e, a, k))
+        if mejor == k:
+            break
+    return mejor
+
+
+def horizontes(obs, yo, K=K_BUSQUEDA):
+    """[horizonte(izquierda), horizonte(recto), horizonte(derecha)], cada uno entre 0 y K."""
+    e = estado_desde_obs(obs, yo)
+    return [_peor_respuesta(e, a, K) for a in range(3)]
+
+
+# 5. Memoria de la partida en el duelo: identidad y bucles
 #    Identidad. La firma oficial snake_agent_2(obs, height, width) no dice qué serpiente controlamos. Se deduce
 #    recordando la acción que devolvimos: en el paso siguiente, nuestra serpiente es aquella cuya
 #    dirección cambió según esa acción, direction_nueva = (direction_anterior + acción − 1) % 4.
@@ -374,7 +487,7 @@ def candidatos_identidad(obs):
     return m
 
 
-# 5. Agentes de la entrega
+# 6. Agentes de la entrega
 
 # Protección: si algo falla dentro del agente (una observación inesperada, p. ej. la final con una
 # serpiente muerta), se devuelve 1 (recto) en lugar de romper el programa del torneo. ERRORES cuenta
@@ -396,40 +509,30 @@ def q_duelo(obs, yo):
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
 
-def filtro_g1(q, analisis, ya_probadas=()):
-    """Filtro de seguridad (fase G1; copia de filtro_g en agente2/agentes.py con con_espacio=False).
-    Elige por niveles y, dentro del mejor nivel que no esté vacío, la acción de mayor Q:
-      1. no choca y sin riesgo de choque de cabeza (la cabeza del rival puede llegar a esa celda y
-         mide >= que yo: si entramos los dos, pierdo o morimos los dos, que también es perder);
-      2. no choca.
-    Si todas chocan, la de mayor Q (se pierde igual).
-    'analisis' = una lista con la salida de analizar_acciones para cada serpiente que puedo ser: con
-    duda de identidad, una acción solo pasa un nivel si lo pasa desde los dos puntos de vista.
-    'ya_probadas' (anti-bucle, paso 4a): acciones ya tomadas en esta misma situación; dentro del nivel
-    se prefieren las demás (si todas se probaron ya, decide Q). Nunca cambia el nivel de seguridad."""
-    def no_choca(a):
-        return all(acc[a] is not None for acc in analisis)
-
-    def sin_riesgo(a):
-        return no_choca(a) and not any(acc[a]["riesgo"] for acc in analisis)
-
-    for nivel in (sin_riesgo, no_choca):
-        candidatas = [a for a in range(3) if nivel(a)]
-        if candidatas:
-            nuevas = [a for a in candidatas if a not in ya_probadas]
-            return int(max(nuevas or candidatas, key=lambda a: q[a]))
-    return int(np.argmax(q))
+def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
+    """Filtro de seguridad (fase G3; como filtro_g3 de agente2/agentes.py, más el anti-bucle).
+    Se quedan las acciones con el horizonte garantizado MÁXIMO y, entre ellas, la de mayor Q. Si todas
+    tienen el mismo horizonte (lo normal: ninguna lleva a una trampa forzada en K jugadas), decide la red.
+    'horizontes_por_candidato' = una lista con horizontes(obs, yo) para cada serpiente que puedo ser:
+    con duda de identidad, el horizonte de cada acción es el PEOR de los dos puntos de vista.
+    'ya_probadas' (anti-bucle, paso 4a): acciones ya tomadas en esta misma situación; entre las de
+    horizonte máximo se prefieren las demás (si todas se probaron ya, decide Q). Nunca baja el horizonte."""
+    horizonte = [min(h[a] for h in horizontes_por_candidato) for a in range(3)]
+    candidatas = [a for a in range(3) if horizonte[a] == max(horizonte)]
+    nuevas = [a for a in candidatas if a not in ya_probadas]
+    return int(max(nuevas or candidatas, key=lambda a: q[a]))
 
 
 def _accion_2(obs, height, width):
     """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2: liga de rivales y
-    premio por fruta) + filtro de seguridad G1 (no entrar donde la cabeza del rival puede llegar si
-    mide >= que yo) + anti-bucle (si la situación ya se vio en esta partida, probar otra acción segura).
+    premio por fruta) + filtro de seguridad G3 (de las acciones, solo las que aseguran sobrevivir más
+    jugadas, hasta K = 5, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
+    partida, probar otra acción igual de segura).
 
     Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
     ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
-    de la sección 4. Mientras haya duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
-    acción buena sea cual sea la nuestra) y el filtro exige seguridad desde los dos puntos de vista.
+    de la sección 5. Mientras haya duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
+    acción buena sea cual sea la nuestra) y el filtro usa el peor horizonte de los dos puntos de vista.
     El tamaño del tablero se lee de la observación."""
     if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
         return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
@@ -445,7 +548,7 @@ def _accion_2(obs, height, width):
             candidatos = [1]
     q = np.min([q_duelo(obs, yo) for yo in candidatos], axis=0)
     ya_probadas = m["vistas"].setdefault(m["firma"], set())
-    accion = filtro_g1(q, [analizar_acciones(obs, yo)[0] for yo in candidatos], ya_probadas)
+    accion = filtro_g3(q, [horizontes(obs, yo) for yo in candidatos], ya_probadas)
     ya_probadas.add(accion)
     m["accion"] = accion
     return accion

@@ -1,0 +1,27 @@
+       g1_d2 vs g3k2_d2      | gana  49.6 % | empate   1.0 % | pierde  49.4 % | frutas 11.5 / 11.4 | pasos 124.8 | 166.5 s
+                causas: {'empate por choque simultáneo': 1, 'empate por tiempo': 9, 'gana por choque': 455, 'gana por tiempo': 41, 'pierde por choque': 443, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 50}
+       g1_d2 vs g3k3_d2      | gana  48.8 % | empate   0.7 % | pierde  50.5 % | frutas 11.4 / 11.4 | pasos 125.0 | 187.9 s
+                causas: {'empate por tiempo': 7, 'gana por choque': 443, 'gana por tiempo': 45, 'pierde por choque': 453, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 51}
+       g1_d2 vs g3k5_d2      | gana  44.0 % | empate   0.8 % | pierde  55.2 % | frutas 11.8 / 11.7 | pasos 131.4 | 278.3 s
+                causas: {'empate por tiempo': 8, 'gana por choque': 389, 'gana por choque simultáneo': 1, 'gana por tiempo': 50, 'pierde por choque': 493, 'pierde por tiempo': 59}
+       g1_d2 vs b3           | gana  68.2 % | empate   0.1 % | pierde  31.7 % | frutas 10.4 / 10.1 | pasos 104.0 |  90.3 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 676, 'gana por tiempo': 6, 'pierde por choque': 311, 'pierde por choque simultáneo': 2, 'pierde por tiempo': 4}
+     g3k2_d2 vs g3k3_d2      | gana  48.0 % | empate   0.8 % | pierde  51.2 % | frutas 11.4 / 11.4 | pasos 124.8 | 137.7 s
+                causas: {'empate por tiempo': 8, 'gana por choque': 433, 'gana por tiempo': 47, 'pierde por choque': 470, 'pierde por tiempo': 42}
+     g3k2_d2 vs g3k5_d2      | gana  43.2 % | empate   0.9 % | pierde  55.9 % | frutas 11.8 / 11.8 | pasos 131.6 | 217.3 s
+                causas: {'empate por tiempo': 9, 'gana por choque': 378, 'gana por choque simultáneo': 2, 'gana por tiempo': 52, 'pierde por choque': 506, 'pierde por tiempo': 53}
+     g3k2_d2 vs b3           | gana  68.2 % | empate   0.1 % | pierde  31.7 % | frutas 10.4 / 10.1 | pasos 103.8 |  69.8 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 676, 'gana por tiempo': 6, 'pierde por choque': 313, 'pierde por tiempo': 4}
+     g3k3_d2 vs g3k5_d2      | gana  45.1 % | empate   0.9 % | pierde  54.0 % | frutas 12.0 / 11.8 | pasos 133.0 | 229.9 s
+                causas: {'empate por tiempo': 9, 'gana por choque': 390, 'gana por choque simultáneo': 3, 'gana por tiempo': 58, 'pierde por choque': 493, 'pierde por tiempo': 47}
+     g3k3_d2 vs b3           | gana  68.9 % | empate   0.1 % | pierde  31.0 % | frutas 10.4 / 10.1 | pasos 103.9 |  78.4 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 682, 'gana por tiempo': 7, 'pierde por choque': 308, 'pierde por tiempo': 2}
+     g3k5_d2 vs b3           | gana  72.5 % | empate   0.1 % | pierde  27.4 % | frutas 10.5 / 10.3 | pasos 106.9 | 153.7 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 713, 'gana por tiempo': 12, 'pierde por choque': 269, 'pierde por tiempo': 5}
+
+Ranking (victorias):
+       g3k5_d2: 2376
+       g3k3_d2: 2157
+         g1_d2: 2106
+       g3k2_d2: 2088
+            b3: 1218

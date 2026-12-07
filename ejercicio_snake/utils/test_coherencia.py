@@ -44,7 +44,7 @@ from agente2.train import agente_por_nombre
 from entornos.double_snake import TwoSnakeGymEnv
 
 EXTRAS_ENTREGA = ("bfs", "cola")
-AGENTE_2_ENTREGA = "g1:ens:d2_fruta"   # el agente 2 que se entrega (nombre de agente_por_nombre): red + filtro G1
+AGENTE_2_ENTREGA = "g3:ens:d2_fruta"   # el agente 2 que se entrega (nombre de agente_por_nombre): red + filtro G3 (K = 5)
 
 
 def observaciones(n, seed=0):

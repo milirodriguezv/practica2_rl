@@ -22,6 +22,9 @@ Fase G (paso 2 de la hoja de ruta): filtro de seguridad encima de las Q de la en
   d2_id        la red de la entrega (ens:d2_fruta en NumPy) con el id explícito, sin filtro (referencia)
   g1_d2        + filtro de riesgo: evitar la celda a la que puede llegar la cabeza del rival si mide >= que yo
   g2_d2        + filtro de riesgo y de espacio (no meterme donde quedan menos celdas libres que mi longitud)
+
+Fase G3 (paso 4b): filtro que mira K jugadas por delante (agente2/busqueda.py), con el id explícito.
+  g3k2_d2, g3k3_d2, g3k5_d2   red de la entrega + G3 con K = 2, 3 y 5 (sin anti-bucle, para comparar con g1_d2)
 """
 
 import os
@@ -33,6 +36,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # ejercicio
 sys.path.insert(0, RAIZ)
 
 import snake_agents
+from agente2.busqueda import horizontes
 from agente2.duelo import perspectiva
 from utils.baselines import agent_v0, agente_heuristico
 from utils.tablero import celda_bloqueada, crear_tablero, distancias, mover
@@ -301,6 +305,20 @@ def con_filtro_g(con_espacio):
     return agente
 
 
+def filtro_g3(q, horizonte):
+    """Fase G3: se quedan las acciones con el horizonte garantizado MÁXIMO (busqueda.horizontes) y entre
+    ellas decide Q. Si todas tienen el mismo horizonte (lo normal), decide la red sola. Con K = 1 es G1."""
+    mejores = [a for a in range(3) if horizonte[a] == max(horizonte)]
+    return int(max(mejores, key=lambda a: q[a]))
+
+
+def con_filtro_g3(K):
+    """Agente = Q del ensamble de la entrega (snake_agents.q_duelo, con el id explícito) + filtro_g3 con K."""
+    def agente(obs, yo):
+        return filtro_g3(snake_agents.q_duelo(obs, yo), horizontes(obs, yo, K))
+    return agente
+
+
 def d2_id(obs, yo):
     """La red de la entrega con el id explícito y sin filtro (referencia para medir G)."""
     return int(np.argmax(snake_agents.q_duelo(obs, yo)))
@@ -322,4 +340,7 @@ AGENTES = {
     "d2_id": d2_id,
     "g1_d2": con_filtro_g(con_espacio=False),
     "g2_d2": con_filtro_g(con_espacio=True),
+    "g3k2_d2": con_filtro_g3(2),
+    "g3k3_d2": con_filtro_g3(3),
+    "g3k5_d2": con_filtro_g3(5),
 }
