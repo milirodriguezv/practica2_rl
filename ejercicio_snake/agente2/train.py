@@ -33,7 +33,7 @@ sys.path.insert(0, RAIZ)
 
 from utils.rutas import checkpoints, resultados   # también añade ejercicio_dqn/ al path
 from dqn import CompactReplayBuffer, QNetwork, ReplayBuffer, device, train_dqn
-from agente2.agentes import AGENTES, analizar_acciones, filtro_g, filtro_g3
+from agente2.agentes import AGENTES, analizar_acciones, filtro_g, filtro_g3, filtro_g4
 from agente2.busqueda import horizontes
 from agente2.duelo import DuelEnv
 from agente2.features_duelo import N_FEATURES_DUELO, features_duelo
@@ -121,7 +121,7 @@ def agente_g1(redes):
     return agente
 
 
-def agente_g3(redes, K=5):
+def agente_g3(redes, K=5, cola=False):
     """Como agente_desde_redes, pero con el filtro G3 (agentes.filtro_g3: horizonte garantizado a K jugadas
     calculado con agente2/busqueda.py) encima. Es la referencia en PyTorch de la entrega."""
     features = features_de(redes)
@@ -129,9 +129,12 @@ def agente_g3(redes, K=5):
         red.eval()
 
     def agente(obs, yo):
-        x = torch.as_tensor(features(obs, yo), device=device).unsqueeze(0)
+        f = features(obs, yo)
+        x = torch.as_tensor(f, device=device).unsqueeze(0)
         with torch.no_grad():
             q = (sum(red(x)[0] for red in redes) / len(redes)).cpu().numpy()
+        if cola:                                   # G4: desempate por cola alcanzable ([14:17])
+            return filtro_g4(q, horizontes(obs, yo, K), f[14:17])
         return filtro_g3(q, horizontes(obs, yo, K))
 
     return agente
@@ -140,11 +143,13 @@ def agente_g3(redes, K=5):
 def agente_por_nombre(nombre):
     """'b3' (agentes.py), 'red:c_base_0' (una red), 'ens:c_base' (media de las semillas 0, 1 y 2),
     'g1:ens:d2_fruta' / 'g1:red:...' (la red o el ensamble con el filtro G1 encima) o
-    'g3:ens:d2_fruta' / 'g3:red:...' (con el filtro G3, K = 5: el de la entrega)."""
-    if nombre.startswith("g3:"):
+    'g3:ens:d2_fruta' / 'g3:red:...' (con el filtro G3, K = 5) o 'g4:ens:...' (G3 + cola alcanzable: el
+    de la entrega)."""
+    if nombre[:3] in ("g3:", "g4:"):
+        cola = nombre.startswith("g4:")
         nombre = nombre[3:]
         semillas = [nombre[4:]] if nombre.startswith("red:") else [f"{nombre[4:]}_{s}" for s in range(3)]
-        return agente_g3(cargar_redes(semillas))
+        return agente_g3(cargar_redes(semillas), cola=cola)
     if nombre.startswith("g1:"):
         nombre = nombre[3:]
         semillas = [nombre[4:]] if nombre.startswith("red:") else [f"{nombre[4:]}_{s}" for s in range(3)]

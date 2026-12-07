@@ -524,8 +524,8 @@ def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
 
 
 def _accion_2(obs, height, width):
-    """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (fase D2: liga de rivales y
-    premio por fruta) + filtro de seguridad G3 (de las acciones, solo las que aseguran sobrevivir más
+    """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (liga de rivales y un
+    premio pequeño por fruta, 0,05: experimento d5_fruta005 del paso 6) + filtro de seguridad G3 (de las acciones, solo las que aseguran sobrevivir más
     jugadas, hasta K = 5, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
     partida, probar otra acción igual de segura).
 

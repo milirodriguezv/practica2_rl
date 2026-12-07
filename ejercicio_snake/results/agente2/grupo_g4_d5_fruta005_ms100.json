@@ -1,0 +1,100 @@
+{
+ "v0": {
+  "n": 1000,
+  "pct_gana": 100.0,
+  "pct_pierde": 0.0,
+  "pct_empate": 0.0,
+  "causas": {
+   "gana por choque": 993,
+   "gana por tiempo": 7
+  },
+  "frutas_a": 1.964,
+  "frutas_b": 0.262,
+  "pasos_medios": 17.357
+ },
+ "codicioso": {
+  "n": 1000,
+  "pct_gana": 75.6,
+  "pct_pierde": 23.7,
+  "pct_empate": 0.7,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 4,
+   "gana por choque": 753,
+   "gana por tiempo": 3,
+   "pierde por choque": 33,
+   "pierde por tiempo": 204
+  },
+  "frutas_a": 3.353,
+  "frutas_b": 5.738,
+  "pasos_medios": 50.006
+ },
+ "aleat_seguro": {
+  "n": 1000,
+  "pct_gana": 99.9,
+  "pct_pierde": 0.1,
+  "pct_empate": 0.0,
+  "causas": {
+   "gana por choque": 966,
+   "gana por tiempo": 33,
+   "pierde por choque": 1
+  },
+  "frutas_a": 3.297,
+  "frutas_b": 0.471,
+  "pasos_medios": 33.37
+ },
+ "b1": {
+  "n": 1000,
+  "pct_gana": 72.2,
+  "pct_pierde": 26.8,
+  "pct_empate": 1.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 7,
+   "gana por choque": 714,
+   "gana por tiempo": 8,
+   "pierde por choque": 26,
+   "pierde por tiempo": 242
+  },
+  "frutas_a": 3.599,
+  "frutas_b": 6.033,
+  "pasos_medios": 52.532
+ },
+ "b4": {
+  "n": 1000,
+  "pct_gana": 69.8,
+  "pct_pierde": 24.3,
+  "pct_empate": 5.9,
+  "causas": {
+   "empate por tiempo": 59,
+   "gana por choque": 426,
+   "gana por tiempo": 272,
+   "pierde por choque": 99,
+   "pierde por tiempo": 144
+  },
+  "frutas_a": 6.482,
+  "frutas_b": 5.675,
+  "pasos_medios": 80.812
+ },
+ "red:c_base_0": {
+  "n": 1000,
+  "pct_gana": 90.8,
+  "pct_pierde": 2.6,
+  "pct_empate": 6.6,
+  "causas": {
+   "empate por tiempo": 66,
+   "gana por choque": 760,
+   "gana por tiempo": 148,
+   "pierde por choque": 15,
+   "pierde por tiempo": 11
+  },
+  "frutas_a": 3.819,
+  "frutas_b": 0.672,
+  "pasos_medios": 51.006
+ },
+ "pct_gana_medio": 84.71666666666667,
+ "pct_empate_medio": 2.3666666666666667,
+ "agente": "g4:ens:d5_fruta005",
+ "n": 1000,
+ "max_steps": 100
+}

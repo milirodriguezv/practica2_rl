@@ -1,0 +1,36 @@
+ entrega contra v0:
+   no gana 0/1000: 0 por choque, 0 por tiempo
+ entrega contra codicioso:
+   no gana 159/1000: 156 por choque, 3 por tiempo
+         contra: mi cuerpo 72 (46 %), borde 54 (35 %), cabeza contra cabeza 21 (13 %), cuerpo del rival 9 (6 %)
+      situacion: sin salida 119 (76 %), solo riesgo 37 (24 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 20 % | 1-2 26 % | 3-5 33 % | > 5 21 % | mediana 3
+     tiempo: mis frutas 10.7 vs rival 19.3; pasos sin comer al final: mediana 30, > 100 en el 0 %
+ entrega contra aleat_seguro:
+   no gana 5/1000: 5 por choque, 0 por tiempo
+         contra: mi cuerpo 4 (80 %), cuerpo del rival 1 (20 %)
+      situacion: sin salida 5 (100 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 0 % | 1-2 20 % | 3-5 0 % | > 5 80 % | mediana 8
+ entrega contra b1:
+   no gana 252/1000: 226 por choque, 26 por tiempo
+         contra: borde 92 (41 %), mi cuerpo 90 (40 %), cabeza contra cabeza 26 (12 %), cuerpo del rival 18 (8 %)
+      situacion: sin salida 187 (83 %), solo riesgo 39 (17 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 17 % | 1-2 21 % | 3-5 32 % | > 5 30 % | mediana 4
+     tiempo: mis frutas 12.9 vs rival 18.9; pasos sin comer al final: mediana 8, > 100 en el 0 %
+ entrega contra b4:
+   no gana 286/1000: 278 por choque, 8 por tiempo
+         contra: mi cuerpo 128 (46 %), borde 114 (41 %), cabeza contra cabeza 22 (8 %), cuerpo del rival 14 (5 %)
+      situacion: sin salida 240 (86 %), solo riesgo 38 (14 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 14 % | 1-2 18 % | 3-5 26 % | > 5 43 % | mediana 5
+     tiempo: mis frutas 11.8 vs rival 13.4; pasos sin comer al final: mediana 26, > 100 en el 0 %
+ entrega contra red:c_base_0:
+   no gana 129/1000: 129 por choque, 0 por tiempo
+         contra: mi cuerpo 77 (60 %), borde 34 (26 %), cuerpo del rival 18 (14 %)
+      situacion: sin salida 128 (99 %), solo riesgo 1 (1 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 1 % | 1-2 29 % | 3-5 23 % | > 5 47 % | mediana 5
+ entrega contra b3:
+   no gana 283/1000: 276 por choque, 7 por tiempo
+         contra: mi cuerpo 128 (46 %), borde 109 (39 %), cuerpo del rival 25 (9 %), cabeza contra cabeza 14 (5 %)
+      situacion: sin salida 253 (92 %), solo riesgo 23 (8 %)
+     trampa (pasos desde la última vez con espacio >= longitud): 0 6 % | 1-2 18 % | 3-5 34 % | > 5 42 % | mediana 5
+     tiempo: mis frutas 10.9 vs rival 17.6; pasos sin comer al final: mediana 22, > 100 en el 0 %

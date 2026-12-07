@@ -1,0 +1,6 @@
+       g4_d2 vs g3k5_d2      | gana  52.4 % | empate   0.9 % | pierde  46.7 % | frutas 11.6 / 12.2 | pasos 140.2 | 351.4 s
+                causas: {'empate por choque simultáneo': 1, 'empate por tiempo': 8, 'gana por choque': 459, 'gana por choque simultáneo': 1, 'gana por tiempo': 64, 'pierde por choque': 371, 'pierde por choque simultáneo': 2, 'pierde por tiempo': 94}
+
+Ranking (victorias):
+         g4_d2: 524
+       g3k5_d2: 467

@@ -25,6 +25,16 @@ Fase G (paso 2 de la hoja de ruta): filtro de seguridad encima de las Q de la en
 
 Fase G3 (paso 4b): filtro que mira K jugadas por delante (agente2/busqueda.py), con el id explícito.
   g3k2_d2, g3k3_d2, g3k5_d2   red de la entrega + G3 con K = 2, 3 y 5 (sin anti-bucle, para comparar con g1_d2)
+
+Paso 6, punto 6: otras formas de combinar las 3 redes de la entrega (todas con G3 K = 5, id explícito,
+sin anti-bucle; la referencia es g3k5_d2, que usa la MEDIA de las Q):
+  g3_voto      cada red vota su mejor acción; puntuación = votos (desempate por la media de Q)
+  g3_min       mínimo de las 3 Q (prudente: una acción vale lo que dice la red más pesimista)
+  g3_mediana   mediana de las 3 Q (ignora la red más extrema hacia cada lado)
+
+Paso 6, filtro G4 (perfil B del diagnóstico: nos encerramos solas cuando vamos ganando):
+  g4_d2        G3 K = 5 + desempate por COLA ALCANZABLE: entre las acciones de horizonte máximo, primero
+               las que dejan que la cabeza pueda llegar a su cola (características [14:17]); después Q
 """
 
 import os
@@ -319,6 +329,46 @@ def con_filtro_g3(K):
     return agente
 
 
+def q_ensamble(obs, yo, modo):
+    """Puntuación por acción del ensamble de la entrega (snake_agents.REDES_2) combinando las 3 redes
+    según 'modo': "media" (la de la entrega), "voto", "min" o "mediana"."""
+    f = snake_agents.features_duelo(obs, yo)
+    qs = np.array([snake_agents.valores_q(red, f) for red in snake_agents.REDES_2])   # (3 redes, 3 acciones)
+    media = qs.mean(axis=0)
+    if modo == "media":
+        return media
+    if modo == "voto":
+        votos = np.bincount(qs.argmax(axis=1), minlength=3).astype(float)
+        return votos + 0.01 * media / (np.abs(media).max() + 1e-9)    # el término pequeño solo desempata
+    if modo == "min":
+        return qs.min(axis=0)
+    if modo == "mediana":
+        return np.median(qs, axis=0)
+    raise ValueError(modo)
+
+
+def con_ensamble_g3(modo, K=5):
+    def agente(obs, yo):
+        return filtro_g3(q_ensamble(obs, yo, modo), horizontes(obs, yo, K))
+    return agente
+
+
+def filtro_g4(q, horizonte, cola):
+    """Fase G4: como filtro_g3, pero entre las acciones de horizonte máximo se prefieren las que dejan la
+    cola alcanzable (cola[a] = 1). Si ninguna la deja, decide Q entre todas las de horizonte máximo."""
+    mejores = [a for a in range(3) if horizonte[a] == max(horizonte)]
+    con_cola = [a for a in mejores if cola[a]]
+    return int(max(con_cola or mejores, key=lambda a: q[a]))
+
+
+def con_filtro_g4(K=5):
+    def agente(obs, yo):
+        f = snake_agents.features_duelo(obs, yo)
+        q = np.mean([snake_agents.valores_q(red, f) for red in snake_agents.REDES_2], axis=0)
+        return filtro_g4(q, horizontes(obs, yo, K), f[14:17])
+    return agente
+
+
 def d2_id(obs, yo):
     """La red de la entrega con el id explícito y sin filtro (referencia para medir G)."""
     return int(np.argmax(snake_agents.q_duelo(obs, yo)))
@@ -343,4 +393,8 @@ AGENTES = {
     "g3k2_d2": con_filtro_g3(2),
     "g3k3_d2": con_filtro_g3(3),
     "g3k5_d2": con_filtro_g3(5),
+    "g3_voto": con_ensamble_g3("voto"),
+    "g3_min": con_ensamble_g3("min"),
+    "g3_mediana": con_ensamble_g3("mediana"),
+    "g4_d2": con_filtro_g4(),
 }

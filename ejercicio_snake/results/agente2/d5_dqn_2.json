@@ -1,0 +1,34 @@
+{
+ "exp": "d5_dqn",
+ "seed": 2,
+ "hp": {
+  "total_steps": 200000,
+  "lr": 0.0005,
+  "gamma": 0.99,
+  "buffer_size": 100000,
+  "batch_size": 64,
+  "learning_starts": 5000,
+  "eps_start": 1.0,
+  "eps_end": 0.05,
+  "eps_decay_steps": 50000,
+  "target_update_mode": "hard",
+  "target_update": 1000,
+  "tau": 0.005
+ },
+ "double": false,
+ "hidden": 128,
+ "rivales": [
+  "b2r",
+  "b3r",
+  "red:c_base_2",
+  "b4"
+ ],
+ "recompensa": {
+  "coef_fruta": 0.1,
+  "gamma": 0.99
+ },
+ "red": "mlp",
+ "desde": null,
+ "n_features": 31,
+ "minutos_entrenamiento": 9.16755826473236
+}

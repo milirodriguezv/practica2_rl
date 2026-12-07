@@ -1,0 +1,29 @@
+{
+ "n": 1000,
+ "max_steps": 200,
+ "parejas": {
+  "g4_d2 vs g3k5_d2": {
+   "n": 1000,
+   "pct_gana": 52.4,
+   "pct_pierde": 46.7,
+   "pct_empate": 0.9,
+   "causas": {
+    "empate por choque simult\u00e1neo": 1,
+    "empate por tiempo": 8,
+    "gana por choque": 459,
+    "gana por choque simult\u00e1neo": 1,
+    "gana por tiempo": 64,
+    "pierde por choque": 371,
+    "pierde por choque simult\u00e1neo": 2,
+    "pierde por tiempo": 94
+   },
+   "frutas_a": 11.551,
+   "frutas_b": 12.151,
+   "pasos_medios": 140.223
+  }
+ },
+ "victorias": {
+  "g4_d2": 524,
+  "g3k5_d2": 467
+ }
+}

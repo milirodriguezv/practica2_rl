@@ -1,0 +1,18 @@
+g4:ens:d5_fruta005 vs g4_d2        | gana  51.8 % | empate   1.2 % | pierde  47.0 % | frutas  8.7 / 11.5 | pasos 150.3 | 457.3 s
+                causas: {'empate por tiempo': 12, 'gana por choque': 415, 'gana por tiempo': 103, 'pierde por choque': 291, 'pierde por tiempo': 179}
+g4:ens:d5_fruta005 vs g3:ens:d5_fruta005 | gana  48.3 % | empate   0.7 % | pierde  51.0 % | frutas  8.3 /  8.5 | pasos 153.1 | 481.2 s
+                causas: {'empate por tiempo': 7, 'gana por choque': 321, 'gana por choque simultáneo': 1, 'gana por tiempo': 161, 'pierde por choque': 328, 'pierde por tiempo': 182}
+g4:ens:d5_fruta005 vs b3           | gana  82.5 % | empate   0.1 % | pierde  17.4 % | frutas  7.3 /  9.1 | pasos 104.7 | 165.4 s
+                causas: {'empate por tiempo': 1, 'gana por choque': 797, 'gana por tiempo': 28, 'pierde por choque': 157, 'pierde por tiempo': 17}
+       g4_d2 vs g3:ens:d5_fruta005 | gana  49.3 % | empate   0.8 % | pierde  49.9 % | frutas 11.4 /  9.1 | pasos 147.8 | 377.9 s
+                causas: {'empate por tiempo': 8, 'gana por choque': 335, 'gana por tiempo': 158, 'pierde por choque': 411, 'pierde por tiempo': 88}
+       g4_d2 vs b3           | gana  74.3 % | empate   0.1 % | pierde  25.6 % | frutas 10.0 / 10.1 | pasos 106.1 | 160.1 s
+                causas: {'empate por choque simultáneo': 1, 'gana por choque': 725, 'gana por choque simultáneo': 1, 'gana por tiempo': 17, 'pierde por choque': 246, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 9}
+g3:ens:d5_fruta005 vs b3           | gana  81.6 % | empate   0.3 % | pierde  18.1 % | frutas  7.6 /  9.2 | pasos 107.1 | 174.4 s
+                causas: {'empate por tiempo': 3, 'gana por choque': 781, 'gana por tiempo': 35, 'pierde por choque': 161, 'pierde por tiempo': 20}
+
+Ranking (victorias):
+  g4:ens:d5_fruta005: 1826
+  g3:ens:d5_fruta005: 1825
+         g4_d2: 1706
+            b3: 611

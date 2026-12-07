@@ -1,0 +1,33 @@
+1. Acierto de la identidad (firma oficial, sin id)
+ contra b3, lado 0 y lado 1:
+   pasos: 51406 | identidad resuelta y correcta  98.7 % | duda  1.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 5
+   pasos: 53780 | identidad resuelta y correcta  98.8 % | duda  1.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.3, mediana 1, máximo 5
+ contra b4, lado 0 y lado 1:
+   pasos: 50808 | identidad resuelta y correcta  98.7 % | duda  1.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 3
+   pasos: 54101 | identidad resuelta y correcta  98.8 % | duda  1.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.3, mediana 1, máximo 3
+ contra b2r, lado 0 y lado 1:
+   pasos: 26468 | identidad resuelta y correcta  95.8 % | duda  4.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.2, mediana 1, máximo 8
+   pasos: 26329 | identidad resuelta y correcta  96.0 % | duda  4.0 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.1, mediana 1, máximo 8
+ contra red:c_base_0, lado 0 y lado 1:
+   pasos: 31361 | identidad resuelta y correcta  97.3 % | duda  2.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.7, mediana 1, máximo 4
+   pasos: 29865 | identidad resuelta y correcta  97.2 % | duda  2.8 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.7, mediana 1, máximo 4
+ contra sí misma (las dos serpientes sin id, mismo módulo):
+   pasos: 151694 | identidad resuelta y correcta  98.4 % | duda  1.6 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.4, mediana 1, máximo 11
+
+2. Victorias: sin id frente a con id (mismas semillas)
+   contra           b3: sin id gana  83.1 % (empate  0.3 %) | con id gana  81.7 % (empate  0.2 %)
+   contra           b4: sin id gana  80.7 % (empate  0.4 %) | con id gana  79.8 % (empate  0.4 %)
+   contra          b2r: sin id gana  97.2 % (empate  0.0 %) | con id gana  97.8 % (empate  0.0 %)
+   contra red:c_base_0: sin id gana  96.8 % (empate  0.0 %) | con id gana  96.2 % (empate  0.0 %)
+
+Errores capturados por la protección de la entrega: 0
+OK: ninguna identidad errónea

@@ -1,0 +1,33 @@
+1. Acierto de la identidad (firma oficial, sin id)
+ contra b3, lado 0 y lado 1:
+   pasos: 15110 | identidad resuelta y correcta  98.8 % | duda  1.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.2, mediana 1, máximo 4
+   pasos: 15598 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.2, mediana 1, máximo 5
+ contra b4, lado 0 y lado 1:
+   pasos: 15490 | identidad resuelta y correcta  98.9 % | duda  1.1 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.2, mediana 1, máximo 4
+   pasos: 16110 | identidad resuelta y correcta  99.0 % | duda  1.0 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.1, mediana 1, máximo 4
+ contra b2r, lado 0 y lado 1:
+   pasos: 8657 | identidad resuelta y correcta  96.1 % | duda  3.9 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.3, mediana 1, máximo 7
+   pasos: 8571 | identidad resuelta y correcta  96.7 % | duda  3.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.9, mediana 1, máximo 6
+ contra red:c_base_0, lado 0 y lado 1:
+   pasos: 15515 | identidad resuelta y correcta  97.3 % | duda  2.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.8, mediana 2, máximo 10
+   pasos: 13537 | identidad resuelta y correcta  97.0 % | duda  3.0 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.7, mediana 2, máximo 9
+ contra sí misma (las dos serpientes sin id, mismo módulo):
+   pasos: 44422 | identidad resuelta y correcta  97.2 % | duda  2.8 % | ERRÓNEA 0
+   pasos hasta resolver: media 4.2, mediana 4, máximo 13
+
+2. Victorias: sin id frente a con id (mismas semillas)
+   contra           b3: sin id gana  71.0 % (empate  0.0 %) | con id gana  73.0 % (empate  0.0 %)
+   contra           b4: sin id gana  65.7 % (empate  0.0 %) | con id gana  68.3 % (empate  0.0 %)
+   contra          b2r: sin id gana  96.3 % (empate  0.0 %) | con id gana  96.7 % (empate  0.0 %)
+   contra red:c_base_0: sin id gana  90.7 % (empate  0.0 %) | con id gana  90.0 % (empate  0.0 %)
+
+Errores capturados por la protección de la entrega: 0
+OK: ninguna identidad errónea
