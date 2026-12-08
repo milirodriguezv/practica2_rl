@@ -1,0 +1,5 @@
+candidata: 9 redes (d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5+d7_dist_0+d7_dist_1+d7_dist_2), K = 7 | val2, 500 partidas, max_steps = 200
+   contra             g3:ens:d7_choque: gana  61.0 % | empate  1.2 % | pierde  37.8 % | frutas 10.3 / 10.2
+   contra                      cazador: gana  73.4 % | empate  0.6 % | pierde  26.0 % | frutas 10.3 /  8.8
+   MEDIA val2: 67.2 % | errores 0
+   1843 s

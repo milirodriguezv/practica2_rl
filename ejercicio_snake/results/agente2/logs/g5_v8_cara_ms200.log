@@ -1,0 +1,4 @@
+candidata: 6 redes (g5:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5), K = 7 | cara, 1000 partidas, max_steps = 200
+   contra v8: gana 5.8 % | empate 88.4 % | pierde 5.8 % | frutas 0.6 / 0.6 | errores 0 / v8 0
+   G5: vetos 0
+   15247 s

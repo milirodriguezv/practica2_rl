@@ -1,0 +1,3 @@
+candidata: 9 redes (d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5+d7_hambre_0+d7_hambre_1+d7_hambre_2), K = 7 | val2, 500 partidas, max_steps = 200
+   contra        g3:ens:d8_dist_hambre: gana  66.4 % | empate  1.4 % | pierde  32.2 % | frutas 10.1 / 10.0
+   contra  g3:ens:d8_dist_hambre_bucle: gana  56.8 % | empate  1.0 % | pierde  42.2 % | frutas  9.4 / 11.3

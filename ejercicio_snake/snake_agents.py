@@ -504,7 +504,7 @@ def _accion_1(obs, height, width):
 
 
 def q_duelo(obs, yo):
-    """Q(s, ·) del ensamble de redes (media de las 6) visto desde la serpiente 'yo'."""
+    """Q(s, ·) del ensamble de redes (media de las 12) visto desde la serpiente 'yo'."""
     f = features_duelo(obs, yo)
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
@@ -524,8 +524,10 @@ def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
 
 
 def _accion_2(obs, height, width):
-    """Agente 2: ensamble de 6 redes Q (6 semillas) entrenadas con Double DQN en el duelo (liga de rivales
-    y un premio pequeño por fruta, 0,05: experimento d5_fruta005) + filtro de seguridad G3 (de las acciones,
+    """Agente 2: ensamble de 12 redes Q entrenadas con Double DQN en el duelo (liga de rivales): 6 con un
+    premio pequeño por fruta, 0,05 (experimento d5_fruta005, semillas 0-5), y 6 con ese premio más una
+    penalización pequeña por paso tras 30 sin comer, 0,002 (d7_hambre, semillas 0-5: comen más). Q es la
+    media de las 12. Más el filtro de seguridad G3 (de las acciones,
     solo las que aseguran sobrevivir más jugadas, hasta K = 7, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
     partida, probar otra acción igual de segura).
 

@@ -1,0 +1,98 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 87.5,
+  "pct_pierde": 1.5,
+  "pct_empate": 11.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 22,
+   "gana por choque": 175,
+   "pierde por choque": 3
+  },
+  "frutas_a": 0.835,
+  "frutas_b": 2.05,
+  "pasos_medios": 14.525
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 58.0,
+  "pct_pierde": 25.5,
+  "pct_empate": 16.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 33,
+   "gana por choque": 116,
+   "pierde por choque": 43,
+   "pierde por tiempo": 8
+  },
+  "frutas_a": 3.54,
+  "frutas_b": 6.925,
+  "pasos_medios": 65.165
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 50.5,
+  "pct_pierde": 39.5,
+  "pct_empate": 10.0,
+  "causas": {
+   "empate por tiempo": 20,
+   "gana por choque": 75,
+   "gana por tiempo": 26,
+   "pierde por choque": 71,
+   "pierde por tiempo": 8
+  },
+  "frutas_a": 5.815,
+  "frutas_b": 5.625,
+  "pasos_medios": 126.405
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 72.5,
+  "pct_pierde": 7.5,
+  "pct_empate": 20.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 19,
+   "empate por tiempo": 21,
+   "gana por choque": 127,
+   "gana por tiempo": 18,
+   "pierde por choque": 15
+  },
+  "frutas_a": 2.405,
+  "frutas_b": 0.58,
+  "pasos_medios": 74.03
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 59.0,
+  "pct_pierde": 31.5,
+  "pct_empate": 9.5,
+  "causas": {
+   "empate por tiempo": 19,
+   "gana por choque": 95,
+   "gana por tiempo": 23,
+   "pierde por choque": 53,
+   "pierde por tiempo": 10
+  },
+  "frutas_a": 5.41,
+  "frutas_b": 8.385,
+  "pasos_medios": 130.75
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 73.5,
+  "pct_pierde": 14.0,
+  "pct_empate": 12.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 20,
+   "empate por tiempo": 5,
+   "gana por choque": 120,
+   "gana por tiempo": 27,
+   "pierde por choque": 26,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 2.76,
+  "frutas_b": 0.485,
+  "pasos_medios": 75.74
+ },
+ "pct_gana_medio": 67.125,
+ "pct_gana_medio_ref": 66.25
+}

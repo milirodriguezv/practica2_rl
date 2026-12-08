@@ -1,0 +1,8 @@
+candidata: 6 redes (d7_hambre_0+d7_hambre_1+d7_hambre_2+d7_hambre_3+d7_hambre_4+d7_hambre_5), K = 7 | val2, 300 partidas, max_steps = 1000
+   contra        g3:ens:d8_dist_hambre: gana  61.3 % | empate  0.0 % | pierde  38.7 % | frutas 11.1 / 11.0
+   contra  g3:ens:d8_dist_hambre_bucle: gana  57.0 % | empate  0.0 % | pierde  43.0 % | frutas 10.2 / 12.3
+   contra              g3:ens:d7_bucle: gana  54.0 % | empate  0.0 % | pierde  46.0 % | frutas 10.1 / 11.1
+   contra             g3:ens:d7_choque: gana  62.7 % | empate  0.0 % | pierde  37.3 % | frutas 10.9 / 10.6
+   contra                      cazador: gana  73.0 % | empate  0.0 % | pierde  27.0 % | frutas 10.2 /  9.2
+   MEDIA val2: 61.6 % | errores 0
+   1793 s

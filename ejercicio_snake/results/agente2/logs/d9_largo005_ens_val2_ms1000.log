@@ -1,0 +1,8 @@
+candidata: 3 redes (d9_largo005_0+d9_largo005_1+d9_largo005_2), K = 7 | val2, 300 partidas, max_steps = 1000
+   contra        g3:ens:d8_dist_hambre: gana  62.3 % | empate  0.0 % | pierde  37.7 % | frutas 11.7 / 11.7
+   contra  g3:ens:d8_dist_hambre_bucle: gana  48.7 % | empate  0.0 % | pierde  51.3 % | frutas  9.7 / 12.3
+   contra              g3:ens:d7_bucle: gana  59.0 % | empate  0.0 % | pierde  41.0 % | frutas  9.6 / 10.3
+   contra             g3:ens:d7_choque: gana  58.7 % | empate  0.0 % | pierde  41.3 % | frutas 10.5 / 10.5
+   contra                      cazador: gana  72.7 % | empate  0.0 % | pierde  27.3 % | frutas 11.1 /  9.4
+   MEDIA val2: 60.3 % | errores 0
+   2899 s

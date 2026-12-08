@@ -1,0 +1,97 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 85.5,
+  "pct_pierde": 0.5,
+  "pct_empate": 14.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 28,
+   "gana por choque": 171,
+   "pierde por choque": 1
+  },
+  "frutas_a": 0.745,
+  "frutas_b": 1.14,
+  "pasos_medios": 9.245
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 60.5,
+  "pct_pierde": 17.0,
+  "pct_empate": 22.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 45,
+   "gana por choque": 121,
+   "pierde por choque": 33,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 3.29,
+  "frutas_b": 4.165,
+  "pasos_medios": 40.775
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 49.0,
+  "pct_pierde": 49.5,
+  "pct_empate": 1.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 2,
+   "empate por tiempo": 1,
+   "gana por choque": 98,
+   "pierde por choque": 91,
+   "pierde por tiempo": 8
+  },
+  "frutas_a": 8.295,
+  "frutas_b": 7.35,
+  "pasos_medios": 105.55
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 74.0,
+  "pct_pierde": 14.0,
+  "pct_empate": 12.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 24,
+   "gana por choque": 142,
+   "gana por tiempo": 6,
+   "pierde por choque": 28
+  },
+  "frutas_a": 4.645,
+  "frutas_b": 0.72,
+  "pasos_medios": 49.805
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 54.5,
+  "pct_pierde": 44.0,
+  "pct_empate": 1.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "gana por choque": 108,
+   "gana por tiempo": 1,
+   "pierde por choque": 87,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 8.105,
+  "frutas_b": 9.15,
+  "pasos_medios": 100.35
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 70.5,
+  "pct_pierde": 16.5,
+  "pct_empate": 13.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 23,
+   "gana por choque": 124,
+   "gana por tiempo": 17,
+   "pierde por choque": 31,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 5.205,
+  "frutas_b": 0.715,
+  "pasos_medios": 86.445
+ },
+ "pct_gana_medio": 67.25,
+ "pct_gana_medio_ref": 62.5
+}

@@ -1,0 +1,6 @@
+candidata: 3 redes (d9_largo005_0+d9_largo005_1+d9_largo005_2), K = 7 | val2, 500 partidas, max_steps = 200
+   contra              g3:ens:d7_bucle: gana  52.4 % | empate  0.8 % | pierde  46.8 % | frutas  9.0 /  9.8
+   contra             g3:ens:d7_choque: gana  58.6 % | empate  0.8 % | pierde  40.6 % | frutas  9.9 / 10.0
+   contra                      cazador: gana  70.6 % | empate  1.4 % | pierde  28.0 % | frutas 10.2 /  8.6
+   MEDIA val2: 60.5 % | errores 0
+   2908 s

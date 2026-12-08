@@ -44,7 +44,7 @@ from agente2.train import agente_por_nombre
 from entornos.double_snake import TwoSnakeGymEnv
 
 EXTRAS_ENTREGA = ("bfs", "cola")
-AGENTE_2_ENTREGA = "g3k7:mix:" + "+".join(f"d5_fruta005_{s}" for s in range(6))   # el agente 2 que se entrega (v8): 6 redes + G3 (K = 7)
+AGENTE_2_ENTREGA = "g3k7:mix:" + "+".join([f"d5_fruta005_{s}" for s in range(6)] + [f"d7_hambre_{s}" for s in range(6)])   # el agente 2 que se entrega (v9): 12 redes + G3 (K = 7)
 
 
 def observaciones(n, seed=0):
