@@ -5,12 +5,12 @@ from torch.distributions import Categorical
 import gymnasium as gym
 import os
 import sys
+from torch.distributions import Categorical, Normal
 
 
 
 ENV_IDS = {"cartpole": "CartPole-v1", "lunarlander": "LunarLander-v3"}
-MAX_STEPS = {"cartpole": 100_000, "lunarlander": 500_000}
-
+MAX_STEPS = {"cartpole": 100_000, "lunarlander": 500_000, "lunarlander_cont": 500_000}
 
 
 device = torch.device("cpu")
@@ -56,6 +56,21 @@ class ValueNetwork(nn.Module):
     def forward(self, x):
         return self.net(x).squeeze(-1) #cambia la forma de salida de (batch, 1) a (batch,) para que sea un vector de valores esperados en lugar de una matriz columna
 
+
+class GaussianPolicy(nn.Module):
+    def __init__(self, obs_dim, act_dim, hidden=128):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(obs_dim, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, act_dim),#nos da un vector de medias para cada acción posible
+        )
+        self.log_std = nn.Parameter(torch.zeros(act_dim))#es un parámetro entrenable que representa el logaritmo de la desviación estándar de la distribución gaussiana para cada acción posible. Se inicializa en cero, lo que significa que inicialmente la desviación estándar es 1 (exp(0) = 1).
+
+    def forward(self, x):
+        return self.net(x), self.log_std.exp()#devuelve la media y la desviación estándar de la distribución gaussiana para cada acción posible, dado un estado de entrada x.
 """
 estado [0.02, -0.10, 0.03, 0.20]  →  red de política  →  [0.13, -0.05]  (preferencia por cada acción)
 estado [0.02, -0.10, 0.03, 0.20]  →  red de valor     →  [42.7]         (lo que espera ganar)
@@ -65,10 +80,18 @@ estado [0.02, -0.10, 0.03, 0.20]  →  red de valor     →  [42.7]         (lo 
 def select_action(policy, state):
     """Sortea una acción según pi(·|s, theta). Devuelve (acción, log pi(acción|s))."""
     state_t = torch.as_tensor(state, dtype=torch.float32, device=device)
-    logits = policy(state_t)#se le pasa el estado a la red y devuelve un vector de preferencias (logits)
-    dist = Categorical(logits=logits)#se aplica la distribución de probabilidad (softmax) para obtener las probabilidades
-    action = dist.sample()#con las probabilidades se sortea una acción
-    return action.item(), dist.log_prob(action)#devuelve la acción sorteada y el logaritmo de la probabilidad de esa acción (para calcular el gradiente más adelante)
+    if isinstance(policy, GaussianPolicy):
+        mu, sigma = policy(state_t)#se obtiene la media y la desviación estándar de la distribución gaussiana para el estado dado
+        dist = Normal(mu, sigma)#se crea una distribución normal (gaussiana) con la media y desviación estándar obtenidas
+        action = dist.sample()#se muestrea una acción de la distribución normal, lo que significa que se elige una acción aleatoria basada en la política actual
+        log_prob = dist.log_prob(action).sum()#se calcula el logaritmo de la probabilidad de la acción muestreada bajo la distribución normal, lo que es útil para actualizar la política durante el entrenamiento
+        return action.clamp(-1.0, 1.0).cpu().numpy(), log_prob#se devuelve la acción muestreada (limitada entre -1 y 1) y el logaritmo de su probabilidad. La acción se convierte a un array de NumPy para que sea compatible con el entorno de OpenAI Gym.
+    logits = policy(state_t)
+    dist = Categorical(logits=logits)
+    action = dist.sample()
+    return action.item(), dist.log_prob(action)
+
+
 
 def compute_returns(rewards, gamma):
     """G_t = R_{t+1} + gamma * G_{t+1} (S&B ec. 3.9), del final del episodio hacia atrás."""
@@ -185,23 +208,34 @@ def train_reinforce_baseline(env, policy, value_net, max_steps=100_000, gamma=0.
     return history
 
 def evaluate(env, policy, n_episodes=20, seed=10_000, greedy=True):
-    """Juega n_episodes con la acción más probable (greedy=True) o sorteándola (greedy=False). Devuelve el array de retornos."""
+    """Juega n_episodes sin azar (acción más probable) o con azar (como en el entrenamiento). Devuelve los retornos."""
     returns = []
     for i in range(n_episodes):
         state, _ = env.reset(seed=seed + i)
         done, total = False, 0.0
         while not done:
             with torch.no_grad():
-                logits = policy(torch.as_tensor(state, dtype=torch.float32, device=device))
-            if greedy:
-                action = logits.argmax().item()
-            else:
-                action = Categorical(logits=logits).sample().item()
+                if not greedy:
+                    action, _ = select_action(policy, state)
+                elif isinstance(policy, GaussianPolicy):
+                    mu, _ = policy(torch.as_tensor(state, dtype=torch.float32, device=device))
+                    action = mu.clamp(-1.0, 1.0).cpu().numpy()
+                else:
+                    logits = policy(torch.as_tensor(state, dtype=torch.float32, device=device))
+                    action = logits.argmax().item()
             state, reward, terminated, truncated, _ = env.step(action)
             total += reward
             done = terminated or truncated
         returns.append(total)
     return np.array(returns, dtype=np.float32)
+
+
+
+def make_env(env_name):
+    """Crea el entorno; la versión continua de Lunar Lander necesita continuous=True."""
+    if env_name == "lunarlander_cont":
+        return gym.make("LunarLander-v3", continuous=True)
+    return gym.make(ENV_IDS[env_name])
 
 
 def save_results(history, eval_returns, eval_returns_sample, algo, env_name, seed, results_dir=RESULTS_DIR):
@@ -218,26 +252,30 @@ def save_results(history, eval_returns, eval_returns_sample, algo, env_name, see
 
 if __name__ == "__main__":
     ALGO = sys.argv[1]   # reinforce, reinforce_baseline, reinforce_nogt, reinforce_baseline_nogt
-    ENV = sys.argv[2]    # cartpole o lunarlander
+    ENV = sys.argv[2]    # cartpole, lunarlander o lunarlander_cont
     SEEDS = [int(s) for s in sys.argv[3:]] or [0, 1, 2]
     use_gamma_t = not ALGO.endswith("_nogt")
     torch.set_num_threads(1)
     for seed in SEEDS:
         torch.manual_seed(seed)
-        env = gym.make(ENV_IDS[ENV])
+        env = make_env(ENV)                                                    
         obs_dim = env.observation_space.shape[0]
-        n_actions = env.action_space.n
-        policy = PolicyNetwork(obs_dim, n_actions).to(device)
+        if isinstance(env.action_space, gym.spaces.Discrete):  #si el espacio de acción es discreto (como en CartPole o LunarLander), usamos PolicyNetwork; si es continuo (como en LunarLanderContinuous), usamos GaussianPolicy
+            policy = PolicyNetwork(obs_dim, env.action_space.n).to(device)
+        else:
+            policy = GaussianPolicy(obs_dim, env.action_space.shape[0]).to(device)
         if ALGO.startswith("reinforce_baseline"):
             value_net = ValueNetwork(obs_dim).to(device)
             history = train_reinforce_baseline(env, policy, value_net, max_steps=MAX_STEPS[ENV],
                                                seed=seed, use_gamma_t=use_gamma_t)
         else:
             history = train_reinforce(env, policy, max_steps=MAX_STEPS[ENV], seed=seed, use_gamma_t=use_gamma_t)
-        eval_returns = evaluate(gym.make(ENV_IDS[ENV]), policy, seed=10_000 + seed)
-        eval_returns_sample = evaluate(gym.make(ENV_IDS[ENV]), policy, seed=10_000 + seed, greedy=False)
+        if isinstance(policy, GaussianPolicy):                           #si la política es gaussiana, imprimimos la desviación estándar final de la distribución gaussiana para cada acción posible. Esto nos da una idea de cuán exploratoria es la política aprendida: una desviación estándar más alta indica que la política es más exploratoria, mientras que una desviación estándar más baja indica que la política es más determinista.
+            print(f"sigma final: {policy.log_std.exp().detach().cpu().numpy()}")
+        eval_returns = evaluate(make_env(ENV), policy, seed=10_000 + seed)                    
+        eval_returns_sample = evaluate(make_env(ENV), policy, seed=10_000 + seed, greedy=False)
         path = save_results(history, eval_returns, eval_returns_sample, ALGO, ENV, seed)
         os.makedirs(CHECKPOINT_DIR, exist_ok=True)
         torch.save(policy.state_dict(), os.path.join(CHECKPOINT_DIR, f"{ALGO}_{ENV}_{seed}.pt"))
-        print(f"[{ALGO} {ENV} semilla {seed}] evaluación greedy: {eval_returns.mean():.1f} ± {eval_returns.std():.1f}"
-              f" | sorteando: {eval_returns_sample.mean():.1f} ± {eval_returns_sample.std():.1f} | guardado en {path}")
+        print(f"[{ALGO} {ENV} semilla {seed}] evaluación sin azar: {eval_returns.mean():.1f} ± {eval_returns.std():.1f}"
+              f" | con azar: {eval_returns_sample.mean():.1f} ± {eval_returns_sample.std():.1f} | guardado en {path}")
