@@ -1,0 +1,11 @@
+g3:ens:d5_fruta005 vs g3:mix:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5 | gana  46.0 % | empate   1.1 % | pierde  52.9 % | frutas  7.9 /  9.1 | pasos 143.8 | 416.1 s
+                causas: {'empate por tiempo': 11, 'gana por choque': 370, 'gana por tiempo': 90, 'pierde por choque': 351, 'pierde por tiempo': 178}
+g3:ens:d5_fruta005 vs b3           | gana  81.6 % | empate   0.3 % | pierde  18.1 % | frutas  7.6 /  9.2 | pasos 107.1 | 181.1 s
+                causas: {'empate por tiempo': 3, 'gana por choque': 781, 'gana por tiempo': 35, 'pierde por choque': 161, 'pierde por tiempo': 20}
+g3:mix:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5 vs b3           | gana  81.9 % | empate   0.3 % | pierde  17.8 % | frutas  8.0 /  8.6 | pasos 104.6 | 182.8 s
+                causas: {'empate por tiempo': 3, 'gana por choque': 786, 'gana por tiempo': 33, 'pierde por choque': 158, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 19}
+
+Ranking (victorias):
+  g3:mix:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5: 1348
+  g3:ens:d5_fruta005: 1276
+            b3: 359

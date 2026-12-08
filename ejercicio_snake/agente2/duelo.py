@@ -15,6 +15,7 @@ se hace en la entrega (fase H).
 
 import os
 import sys
+from collections import deque
 
 import gymnasium as gym
 import numpy as np
@@ -96,14 +97,27 @@ class DuelEnv(gym.Env):
                   las del rival) = coef_largo · (diferencia de longitud), y Φ = 0 en el estado final.
                   No cambia la política óptima (Ng et al., 1999); solo da una señal en cada paso.
       gamma       el mismo γ que DQN (si no, el shaping deja de ser neutral).
+    Añadidos del paso 7 (ideas de la usuaria; 0 = desactivado):
+      coef_choque −coef_choque extra si MI serpiente muere chocando (morir es peor que perder por puntos).
+      coef_dist   shaping por potencial hacia la fruta: Φ(s) = −coef_dist · |cabeza − fruta|₁ / (filas + columnas).
+                  Acercarse un paso da ≈ +coef_dist/16 en 8x8 y alejarse lo mismo en negativo. Φ(s) y Φ(s′) se
+                  miden hasta la fruta de ANTES del paso: si como, Φ(s′) = 0 (la fruta nueva aparece lejos y no
+                  debe anular el premio), y si come el rival no hay salto. En el paso final el término vale 0 (con
+                  Φ = 0 al morir, morir lejos de la fruta daría un premio).
+      coef_hambre −coef_hambre por paso cuando llevo más de PASOS_HAMBRE pasos sin comer.
+      coef_bucle  −coef_bucle si repito (cabeza, dirección, longitud) de alguno de los últimos VENTANA_BUCLE pasos.
 
     Fin de partida: SIEMPRE terminated=True, también cuando se agota el tiempo. En el duelo, el tiempo
     no es un corte artificial: la partida acaba y se decide el ganador, así que no hay futuro que
     estimar (y = r). Por eso truncated es siempre False."""
 
+    PASOS_HAMBRE = 30     # ≈ dos veces cruzar el tablero 8x8
+    VENTANA_BUCLE = 50
+
     def __init__(self, rival, features, n_features, rows=8, cols=8, max_steps=200, periodic=False, recompensa=None):
         super().__init__()
-        self.recompensa = {"coef_fruta": 0.0, "coef_largo": 0.0, "gamma": 0.99, **(recompensa or {})}
+        self.recompensa = {"coef_fruta": 0.0, "coef_largo": 0.0, "gamma": 0.99, "coef_choque": 0.0,
+                           "coef_dist": 0.0, "coef_hambre": 0.0, "coef_bucle": 0.0, **(recompensa or {})}
         self.rivales = list(rival) if isinstance(rival, (list, tuple)) else [rival]
         self.features = features
         self.env = TwoSnakeGymEnv(rows=rows, cols=cols, max_steps=max_steps, periodic=periodic)
@@ -118,10 +132,13 @@ class DuelEnv(gym.Env):
         self.obs, info = self.env.reset(seed=int(self.np_random.integers(2**31)))
         self.paso = 0                        # la observación no trae el número de paso: lo contamos aquí
         self.frutas = [0, 0]                 # info["scores"] del paso anterior
+        self.sin_comer = 0                   # pasos desde mi última fruta (coef_hambre)
+        self.vistos = deque(maxlen=self.VENTANA_BUCLE)   # mis últimos (cabeza, dirección, longitud) (coef_bucle)
         return self.features(self.obs, self.yo, self.paso), {"yo": self.yo}
 
     def step(self, action):
         a_rival = self.rival(self.obs, 1 - self.yo)
+        self.obs_antes = self.obs
         acciones = [int(action), a_rival] if self.yo == 0 else [a_rival, int(action)]
         self.obs, _, terminated, truncated, info = self.env.step(np.array(acciones))
         self.paso += 1
@@ -140,6 +157,24 @@ class DuelEnv(gym.Env):
         phi = cfg["coef_largo"] * (self.frutas[yo] - self.frutas[rival])
         phi_sig = 0.0 if resultado is not None else cfg["coef_largo"] * (frutas[yo] - frutas[rival])
         recompensa += cfg["gamma"] * phi_sig - phi
+
+        # Añadidos del paso 7 (0 con los valores por defecto)
+        comi = frutas[yo] > self.frutas[yo]
+        if resultado is not None and not info["alive"][yo]:
+            recompensa -= cfg["coef_choque"]
+        if cfg["coef_dist"] and resultado is None:      # en el paso final, 0: morir no "devuelve" el potencial
+            fruta = self.obs_antes["fruit"]               # la de ANTES del paso, en s y en s′ (si yo como,
+            phi = self._phi_dist(self.obs_antes, fruta)   # la distancia en s′ es 0; si come el rival, la
+            phi_sig = self._phi_dist(self.obs, fruta)     # fruta nueva no da un salto que no es mío)
+            recompensa += cfg["gamma"] * phi_sig - phi
+        self.sin_comer = 0 if comi else self.sin_comer + 1
+        if self.sin_comer > self.PASOS_HAMBRE:
+            recompensa -= cfg["coef_hambre"]
+        if resultado is None and cfg["coef_bucle"]:
+            yo_ahora = (tuple(self.obs[f"head_{yo}"]), int(self.obs[f"direction_{yo}"]), int(self.obs[f"length_{yo}"]))
+            if yo_ahora in self.vistos:
+                recompensa -= cfg["coef_bucle"]
+            self.vistos.append(yo_ahora)
         self.frutas = frutas
         info["yo"] = self.yo
         if resultado is None:
@@ -149,3 +184,8 @@ class DuelEnv(gym.Env):
             # serpiente ha muerto ni siquiera tiene cabeza en la observación. Basta un vector de ceros.
             f = np.zeros(self.observation_space.shape, dtype=np.float32)
         return f, recompensa, resultado is not None, False, info
+
+    def _phi_dist(self, obs, fruta):
+        """Potencial de coef_dist: −coef · distancia Manhattan de mi cabeza a 'fruta' / (filas + columnas)."""
+        d = np.abs(np.asarray(obs[f"head_{self.yo}"]) - np.asarray(fruta)).sum()
+        return -self.recompensa["coef_dist"] * d / (int(obs["height"]) + int(obs["width"]))

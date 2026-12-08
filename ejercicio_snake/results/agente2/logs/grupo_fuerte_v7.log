@@ -1,0 +1,7 @@
+3 redes, K = 5, contra el grupo fuerte (500 partidas por rival, max_steps = 200):
+   contra                 plan: gana  82.4 % | empate  0.0 % | pierde  17.6 % | frutas  5.6 /  8.6 |   92 s
+   contra              cazador: gana  64.2 % | empate  3.0 % | pierde  32.8 % | frutas  9.3 /  8.4 |  214 s
+   contra     g3:ens:d7_hambre: gana  45.0 % | empate  1.8 % | pierde  53.2 % | frutas  8.1 /  9.0 |  243 s
+   contra       g3:ens:d7_dist: gana  45.8 % | empate  0.8 % | pierde  53.4 % | frutas  9.0 / 10.8 |  241 s
+   contra  g3:ens:d6_fruta0075: gana  49.8 % | empate  0.8 % | pierde  49.4 % | frutas  9.0 / 11.9 |  236 s
+   MEDIA: gana 57.4 % | errores 0

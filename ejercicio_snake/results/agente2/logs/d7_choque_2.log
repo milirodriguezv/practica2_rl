@@ -1,0 +1,41 @@
+paso     1933 | episodio   200 | retorno medio (últimos 200)     -1.4 | ε 0.963
+paso     3787 | episodio   400 | retorno medio (últimos 200)     -1.4 | ε 0.928
+paso     5867 | episodio   600 | retorno medio (últimos 200)     -1.4 | ε 0.889
+paso     7978 | episodio   800 | retorno medio (últimos 200)     -1.5 | ε 0.848
+paso     9965 | episodio  1000 | retorno medio (últimos 200)     -1.5 | ε 0.811
+paso    12230 | episodio  1200 | retorno medio (últimos 200)     -1.5 | ε 0.768
+paso    14528 | episodio  1400 | retorno medio (últimos 200)     -1.4 | ε 0.724
+paso    16811 | episodio  1600 | retorno medio (últimos 200)     -1.4 | ε 0.681
+paso    19058 | episodio  1800 | retorno medio (últimos 200)     -1.5 | ε 0.638
+paso    21984 | episodio  2000 | retorno medio (últimos 200)     -1.4 | ε 0.582
+paso    24694 | episodio  2200 | retorno medio (últimos 200)     -1.4 | ε 0.531
+paso    27511 | episodio  2400 | retorno medio (últimos 200)     -1.4 | ε 0.477
+paso    30273 | episodio  2600 | retorno medio (últimos 200)     -1.4 | ε 0.425
+paso    33629 | episodio  2800 | retorno medio (últimos 200)     -1.3 | ε 0.361
+paso    37520 | episodio  3000 | retorno medio (últimos 200)     -1.3 | ε 0.287
+paso    42772 | episodio  3200 | retorno medio (últimos 200)     -1.1 | ε 0.187
+paso    48787 | episodio  3400 | retorno medio (últimos 200)     -1.0 | ε 0.073
+paso    57964 | episodio  3600 | retorno medio (últimos 200)     -0.7 | ε 0.050
+paso    67452 | episodio  3800 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso    77549 | episodio  4000 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso    88330 | episodio  4200 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso    99309 | episodio  4400 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso   108716 | episodio  4600 | retorno medio (últimos 200)     -0.3 | ε 0.050
+paso   119222 | episodio  4800 | retorno medio (últimos 200)     -0.3 | ε 0.050
+paso   128571 | episodio  5000 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso   138190 | episodio  5200 | retorno medio (últimos 200)     -0.3 | ε 0.050
+paso   147973 | episodio  5400 | retorno medio (últimos 200)     -0.4 | ε 0.050
+paso   158999 | episodio  5600 | retorno medio (últimos 200)     -0.5 | ε 0.050
+paso   168839 | episodio  5800 | retorno medio (últimos 200)     -0.3 | ε 0.050
+paso   179714 | episodio  6000 | retorno medio (últimos 200)     -0.2 | ε 0.050
+paso   190537 | episodio  6200 | retorno medio (últimos 200)     -0.2 | ε 0.050
+paso   199874 | episodio  6400 | retorno medio (últimos 200)     -0.1 | ε 0.050
+[d7_choque_2] entrenamiento: 8.2 min, 6403 partidas
+[d7_choque_2] evaluación (200 partidas por rival):
+   contra            b0: gana  87.5 % | empate  12.0 % | pierde   0.5 % | frutas  0.6 /  1.5
+   contra            b1: gana  66.0 % | empate  18.5 % | pierde  15.5 % | frutas  2.7 /  4.4
+   contra            b4: gana  53.5 % | empate   2.5 % | pierde  44.0 % | frutas  6.5 /  6.1
+   contra  red:c_base_0: gana  67.5 % | empate  13.5 % | pierde  19.0 % | frutas  3.9 /  0.8
+   contra            b3: gana  64.0 % | empate   2.5 % | pierde  33.5 % | frutas  6.2 /  8.7
+   contra  red:c_base_2: gana  71.5 % | empate   4.0 % | pierde  24.5 % | frutas  4.9 /  1.0
+   media de victorias: nunca vistos 68.6 % | referencia 67.8 %

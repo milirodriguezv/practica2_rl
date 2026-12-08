@@ -1,0 +1,98 @@
+{
+ "v0": {
+  "n": 1000,
+  "pct_gana": 100.0,
+  "pct_pierde": 0.0,
+  "pct_empate": 0.0,
+  "causas": {
+   "gana por choque": 1000
+  },
+  "frutas_a": 2.476,
+  "frutas_b": 0.31,
+  "pasos_medios": 17.105
+ },
+ "codicioso": {
+  "n": 1000,
+  "pct_gana": 88.8,
+  "pct_pierde": 10.7,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 2,
+   "gana por choque": 888,
+   "pierde por choque": 102,
+   "pierde por tiempo": 5
+  },
+  "frutas_a": 5.334,
+  "frutas_b": 6.424,
+  "pasos_medios": 60.444
+ },
+ "aleat_seguro": {
+  "n": 1000,
+  "pct_gana": 99.7,
+  "pct_pierde": 0.2,
+  "pct_empate": 0.1,
+  "causas": {
+   "empate por choque simult\u00e1neo": 1,
+   "gana por choque": 997,
+   "pierde por choque": 2
+  },
+  "frutas_a": 5.744,
+  "frutas_b": 0.746,
+  "pasos_medios": 45.923
+ },
+ "b1": {
+  "n": 1000,
+  "pct_gana": 83.6,
+  "pct_pierde": 16.0,
+  "pct_empate": 0.4,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 1,
+   "gana por choque": 833,
+   "gana por tiempo": 3,
+   "pierde por choque": 128,
+   "pierde por tiempo": 32
+  },
+  "frutas_a": 5.815,
+  "frutas_b": 6.922,
+  "pasos_medios": 66.93
+ },
+ "b4": {
+  "n": 1000,
+  "pct_gana": 70.1,
+  "pct_pierde": 29.5,
+  "pct_empate": 0.4,
+  "causas": {
+   "empate por tiempo": 4,
+   "gana por choque": 676,
+   "gana por choque simult\u00e1neo": 1,
+   "gana por tiempo": 24,
+   "pierde por choque": 242,
+   "pierde por tiempo": 53
+  },
+  "frutas_a": 9.651,
+  "frutas_b": 8.073,
+  "pasos_medios": 107.403
+ },
+ "red:c_base_0": {
+  "n": 1000,
+  "pct_gana": 80.1,
+  "pct_pierde": 9.7,
+  "pct_empate": 10.2,
+  "causas": {
+   "empate por tiempo": 102,
+   "gana por choque": 735,
+   "gana por tiempo": 66,
+   "pierde por choque": 97
+  },
+  "frutas_a": 6.564,
+  "frutas_b": 1.095,
+  "pasos_medios": 86.987
+ },
+ "pct_gana_medio": 87.05000000000001,
+ "pct_empate_medio": 1.9333333333333333,
+ "agente": "g3:ens:d8_dist_hambre_bucle",
+ "n": 1000,
+ "max_steps": 200
+}

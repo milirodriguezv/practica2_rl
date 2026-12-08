@@ -18,6 +18,13 @@ Rivales "tipo compañeros" (paso 1 de la hoja de ruta, PLAN.md 6.5): imitan lo q
   aleat_seguro una acción al azar entre las que no chocan (rival como pared).
   entrega      snake_agent_2 de snake_agents.py con la FIRMA OFICIAL (obs, 8, 8): lo que se entrega de verdad.
 
+Grupo de validación "compañeros fuertes" (paso 7, 8 dic): NUNCA se usan para decidir ni para entrenar,
+solo para estimar sin sesgo cómo nos irá contra agentes buenos que no conocemos.
+  plan         H1, planificador clásico: a la fruta por el camino más corto solo si después llego a mi
+               cola; si no, sigo mi cola; evita choques de cabeza que pierde (rival como pared).
+  cazador      H2, G3 (K = 5) sin red + criterio de B4: sobrevive 5 jugadas y, si es más largo, va a por
+               nuestra cabeza. La heurística más fuerte que tenemos.
+
 Fase G (paso 2 de la hoja de ruta): filtro de seguridad encima de las Q de la entrega, con el id explícito.
   d2_id        la red de la entrega (ens:d2_fruta en NumPy) con el id explícito, sin filtro (referencia)
   g1_d2        + filtro de riesgo: evitar la celda a la que puede llegar la cabeza del rival si mide >= que yo
@@ -49,7 +56,7 @@ import snake_agents
 from agente2.busqueda import horizontes
 from agente2.duelo import perspectiva
 from utils.baselines import agent_v0, agente_heuristico
-from utils.tablero import celda_bloqueada, crear_tablero, distancias, mover
+from utils.tablero import alcanza_cola, celda_bloqueada, crear_tablero, distancias, mover
 
 _rng = np.random.default_rng(0)
 
@@ -248,6 +255,96 @@ def b4_agresivo(obs, yo):
     return mejor_accion
 
 
+# Grupo de validación "compañeros fuertes" (paso 7, 8 dic): rivales que NUNCA se usan para decidir
+def _camino(desde, hasta, tab, ocupadas):
+    """Camino más corto (BFS) de 'desde' a 'hasta', sin incluir 'desde'; None si no se llega."""
+    if celda_bloqueada(desde, tab, ocupadas):
+        return None
+    padre, cola = {desde: None}, [desde]
+    for pos in cola:                          # la lista crece mientras se recorre: BFS
+        if pos == hasta:
+            camino = []
+            while pos != desde:
+                camino.append(pos)
+                pos = padre[pos]
+            return camino[::-1]
+        for d in range(4):
+            sig = mover(pos, d, tab)
+            if sig not in padre and not celda_bloqueada(sig, tab, ocupadas):
+                padre[sig] = pos
+                cola.append(sig)
+    return None
+
+
+def _fruta_sin_encerrarme(nueva, tab):
+    """Planificador: si voy a la fruta por el camino más corto empezando por 'nueva', ¿podré llegar
+    después a mi cola? Simula una serpiente "virtual" que recorre el camino y come (crece 1)."""
+    cuerpo, fruta = tab["cuerpo"], tab["fruta"]
+    if fruta[0] < 0:
+        return False
+    resto = _camino(nueva, fruta, tab, tab["ocupadas"] | {cuerpo[0]})
+    if resto is None and nueva != fruta:
+        return False
+    recorrido = [nueva] + (resto or [])       # celdas que pisa la cabeza, la última es la fruta
+    virtual = (recorrido[::-1] + cuerpo)[:len(cuerpo) + 1]
+    if len(virtual) < 3:
+        return True
+    cola = virtual[-1]
+    return cola in distancias(virtual[0], {**tab, "ocupadas": set()}, set(virtual[1:-1]))
+
+
+def planificador(obs, yo):
+    """H1, planificador clásico (lo que escribiría un grupo con ayuda de una IA), rival como pared:
+      1. Descarta las acciones que chocan y, si puede, las de riesgo de choque de cabeza que pierdo.
+      2. Si alguna va por el camino más corto a la fruta y después de comer puedo llegar a mi cola: esa.
+      3. Si no, SIGUE SU COLA: entre las que dejan la cola alcanzable, la que más se aleja de ella
+         (gana tiempo sin encerrarse).
+      4. Si ninguna deja la cola alcanzable: la de más espacio libre."""
+    acciones, ctx = analizar_acciones(obs, yo)
+    tab = ctx["tab"]
+    cabeza, d = tab["cuerpo"][0], tab["dir"]
+    validas = [a for a, x in enumerate(acciones) if x is not None]
+    if not validas:
+        return 1
+    seguras = [a for a in validas if not acciones[a]["riesgo"]] or validas
+    nuevas = {a: mover(cabeza, (d + a - 1) % 4, tab) for a in seguras}
+    hacia_fruta = sorted(seguras, key=lambda a: acciones[a]["d_fruta"])
+    for a in hacia_fruta:
+        if acciones[a]["d_fruta"] < ctx["lejos"] and _fruta_sin_encerrarme(nuevas[a], tab):
+            return a
+    cola_ok = [a for a in seguras if alcanza_cola(nuevas[a], tab)]
+    if cola_ok:
+        cola = tab["cuerpo"][-1]
+        def lejania(a):
+            dist = distancias(nuevas[a], tab, tab["ocupadas"] | {cabeza})
+            return dist.get(cola, 0), acciones[a]["espacio"]
+        return max(cola_ok, key=lejania)
+    return max(seguras, key=lambda a: acciones[a]["espacio"])
+
+
+def cazador_g3(obs, yo):
+    """H2, cazador con búsqueda (rival agresivo y listo, más fuerte que B4): SIN red. Se queda con las
+    acciones de horizonte máximo de G3 (K = 5, agente2/busqueda.py: sobrevivir haga lo que haga el
+    rival) y entre ellas decide como B4: si soy más largo, a por la cabeza del rival; si no, fruta si
+    llego antes y, si no, territorio."""
+    hor = horizontes(obs, yo, 5)
+    acciones, ctx = analizar_acciones(obs, yo)
+    candidatas = [a for a in range(3) if hor[a] == max(hor) and acciones[a] is not None]
+    if not candidatas:
+        return int(np.argmax(hor))
+    largo = len(ctx["tab"]["cuerpo"])
+    mas_largo = bool(ctx["rival"]) and largo > len(ctx["rival"])
+
+    def clave(a):
+        x = acciones[a]
+        if mas_largo:
+            return (2, -x["d_ataque"], x["espacio"])
+        if x["llego_antes"]:
+            return (1, -x["d_fruta"], x["territorio"])
+        return (0, x["territorio"], x["espacio"])
+    return max(candidatas, key=clave)
+
+
 # Versiones con ruido
 def con_ruido(agente, epsilon=0.1, seed=0):
     """El mismo agente, pero con probabilidad epsilon elige una acción al azar. Sirve para entrenar:
@@ -397,4 +494,6 @@ AGENTES = {
     "g3_min": con_ensamble_g3("min"),
     "g3_mediana": con_ensamble_g3("mediana"),
     "g4_d2": con_filtro_g4(),
+    "plan": planificador,
+    "cazador": cazador_g3,
 }

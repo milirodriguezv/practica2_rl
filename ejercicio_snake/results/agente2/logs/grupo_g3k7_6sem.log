@@ -1,0 +1,14 @@
+g3k7:mix:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5 contra el grupo de decisión (1000 partidas por rival, max_steps = 200):
+   contra            v0: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  2.1 /  0.3 |  144 s
+                        causas: {'gana por choque': 999, 'gana por tiempo': 1}
+   contra     codicioso: gana  93.9 % | empate  0.0 % | pierde   6.1 % | frutas  4.1 /  5.8 |  317 s
+                        causas: {'gana por choque': 939, 'pierde por choque': 51, 'pierde por tiempo': 10}
+   contra  aleat_seguro: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  3.4 /  0.4 |  252 s
+                        causas: {'gana por choque': 999, 'gana por tiempo': 1}
+   contra            b1: gana  89.1 % | empate  0.1 % | pierde  10.8 % | frutas  4.5 /  6.0 |  350 s
+                        causas: {'empate por choque simultáneo': 1, 'gana por choque': 890, 'gana por tiempo': 1, 'pierde por choque': 72, 'pierde por tiempo': 36}
+   contra            b4: gana  86.1 % | empate  0.2 % | pierde  13.7 % | frutas  8.4 /  7.1 |  650 s
+                        causas: {'empate por tiempo': 2, 'gana por choque': 802, 'gana por tiempo': 59, 'pierde por choque': 110, 'pierde por tiempo': 27}
+   contra  red:c_base_0: gana  89.6 % | empate  8.0 % | pierde   2.4 % | frutas  4.3 /  0.8 |  582 s
+                        causas: {'empate por tiempo': 80, 'gana por choque': 832, 'gana por tiempo': 64, 'pierde por choque': 18, 'pierde por tiempo': 6}
+   MEDIA: gana 93.1 % | empate 1.4 %

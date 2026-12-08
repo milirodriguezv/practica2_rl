@@ -144,10 +144,18 @@ def agente_por_nombre(nombre):
     """'b3' (agentes.py), 'red:c_base_0' (una red), 'ens:c_base' (media de las semillas 0, 1 y 2),
     'g1:ens:d2_fruta' / 'g1:red:...' (la red o el ensamble con el filtro G1 encima) o
     'g3:ens:d2_fruta' / 'g3:red:...' (con el filtro G3, K = 5) o 'g4:ens:...' (G3 + cola alcanzable: el
-    de la entrega)."""
+    de la entrega). 'g3:mix:d5_fruta005_0+d6_fruta0075_1+...' = G3 sobre un ensamble de redes elegidas
+    una a una (ensamble mezcla, paso 7). 'g3k7:ens:...' = G3 con otro K (aquí 7)."""
+    if nombre.startswith("g3k") and ":" in nombre:
+        prefijo, resto = nombre.split(":", 1)
+        K = int(prefijo[3:])
+        redes = resto[4:].split("+") if resto.startswith("mix:") else [f"{resto[4:]}_{s}" for s in range(3)]
+        return agente_g3(cargar_redes(redes), K=K)
     if nombre[:3] in ("g3:", "g4:"):
         cola = nombre.startswith("g4:")
         nombre = nombre[3:]
+        if nombre.startswith("mix:"):
+            return agente_g3(cargar_redes(nombre[4:].split("+")), cola=cola)
         semillas = [nombre[4:]] if nombre.startswith("red:") else [f"{nombre[4:]}_{s}" for s in range(3)]
         return agente_g3(cargar_redes(semillas), cola=cola)
     if nombre.startswith("g1:"):

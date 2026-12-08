@@ -1,0 +1,16 @@
+REDES_2: 3 -> 3 redes; errores previos: 0
+v8 (3 semillas, K = 7) con la firma oficial (1000 partidas por rival, max_steps = 1000):
+   contra            v0: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  1.7 /  0.4 |  176 s
+                        causas: {'gana por choque': 1000}
+   contra     codicioso: gana  93.2 % | empate  0.4 % | pierde   6.4 % | frutas  4.2 /  7.9 |  558 s
+                        causas: {'empate por choque simultáneo': 4, 'gana por choque': 932, 'pierde por choque': 64}
+   contra  aleat_seguro: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  3.3 /  0.5 |  394 s
+                        causas: {'gana por choque': 1000}
+   contra            b1: gana  84.6 % | empate  0.7 % | pierde  14.7 % | frutas  4.9 /  8.6 |  655 s
+                        causas: {'empate por choque simultáneo': 7, 'gana por choque': 846, 'pierde por choque': 146, 'pierde por tablero lleno': 1}
+   contra            b4: gana  84.8 % | empate  0.0 % | pierde  15.2 % | frutas  8.3 /  7.5 |  934 s
+                        causas: {'gana por choque': 846, 'gana por choque simultáneo': 2, 'pierde por choque': 150, 'pierde por tiempo': 2}
+   contra  red:c_base_0: gana  96.9 % | empate  0.0 % | pierde   3.1 % | frutas  4.5 /  1.0 |  710 s
+                        causas: {'gana por choque': 969, 'pierde por choque': 31}
+   MEDIA: gana 93.2 % | empate 0.2 %
+errores capturados por la protección: 0 | 3426 s

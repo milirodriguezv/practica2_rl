@@ -1,0 +1,98 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 91.5,
+  "pct_pierde": 2.0,
+  "pct_empate": 6.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 13,
+   "gana por choque": 183,
+   "pierde por choque": 4
+  },
+  "frutas_a": 1.1,
+  "frutas_b": 1.8,
+  "pasos_medios": 13.47
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 66.5,
+  "pct_pierde": 24.0,
+  "pct_empate": 9.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 19,
+   "gana por choque": 133,
+   "pierde por choque": 46,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 4.575,
+  "frutas_b": 6.365,
+  "pasos_medios": 60.235
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 52.0,
+  "pct_pierde": 47.5,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por tiempo": 1,
+   "gana por choque": 99,
+   "gana por tiempo": 5,
+   "pierde por choque": 93,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 7.96,
+  "frutas_b": 7.37,
+  "pasos_medios": 99.445
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 81.0,
+  "pct_pierde": 13.5,
+  "pct_empate": 5.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 11,
+   "gana por choque": 149,
+   "gana por choque simult\u00e1neo": 1,
+   "gana por tiempo": 12,
+   "pierde por choque": 27
+  },
+  "frutas_a": 6.025,
+  "frutas_b": 1.055,
+  "pasos_medios": 72.885
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 61.5,
+  "pct_pierde": 37.5,
+  "pct_empate": 1.0,
+  "causas": {
+   "empate por tiempo": 2,
+   "gana por choque": 120,
+   "gana por tiempo": 3,
+   "pierde por choque": 70,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 4
+  },
+  "frutas_a": 7.74,
+  "frutas_b": 9.68,
+  "pasos_medios": 102.53
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 77.0,
+  "pct_pierde": 21.0,
+  "pct_empate": 2.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 3,
+   "empate por tiempo": 1,
+   "gana por choque": 125,
+   "gana por tiempo": 29,
+   "pierde por choque": 42
+  },
+  "frutas_a": 7.345,
+  "frutas_b": 1.395,
+  "pasos_medios": 97.23
+ },
+ "pct_gana_medio": 72.75,
+ "pct_gana_medio_ref": 69.25
+}

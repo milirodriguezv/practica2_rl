@@ -1,0 +1,33 @@
+1. Acierto de la identidad (firma oficial, sin id)
+ contra b3, lado 0 y lado 1:
+   pasos: 10494 | identidad resuelta y correcta  98.6 % | duda  1.4 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.5, mediana 1, máximo 7
+   pasos: 11099 | identidad resuelta y correcta  98.8 % | duda  1.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 2
+ contra b4, lado 0 y lado 1:
+   pasos: 10337 | identidad resuelta y correcta  98.6 % | duda  1.4 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 3
+   pasos: 11380 | identidad resuelta y correcta  98.8 % | duda  1.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 2
+ contra b2r, lado 0 y lado 1:
+   pasos: 4988 | identidad resuelta y correcta  95.3 % | duda  4.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.3, mediana 2, máximo 7
+   pasos: 4751 | identidad resuelta y correcta  95.8 % | duda  4.2 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.0, mediana 1, máximo 8
+ contra red:c_base_0, lado 0 y lado 1:
+   pasos: 6979 | identidad resuelta y correcta  97.3 % | duda  2.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.9, mediana 1, máximo 7
+   pasos: 7171 | identidad resuelta y correcta  97.3 % | duda  2.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.9, mediana 1, máximo 7
+ contra sí misma (las dos serpientes sin id, mismo módulo):
+   pasos: 30462 | identidad resuelta y correcta  98.6 % | duda  1.4 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.1, mediana 1, máximo 6
+
+2. Victorias: sin id frente a con id (mismas semillas)
+   contra           b3: sin id gana  81.0 % (empate  0.0 %) | con id gana  82.5 % (empate  0.0 %)
+   contra           b4: sin id gana  83.5 % (empate  1.0 %) | con id gana  84.5 % (empate  0.0 %)
+   contra          b2r: sin id gana  99.0 % (empate  0.0 %) | con id gana  99.0 % (empate  0.0 %)
+   contra red:c_base_0: sin id gana  96.5 % (empate  0.0 %) | con id gana  96.0 % (empate  0.0 %)
+
+Errores capturados por la protección de la entrega: 0
+OK: ninguna identidad errónea

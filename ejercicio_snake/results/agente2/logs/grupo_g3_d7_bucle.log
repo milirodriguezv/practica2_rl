@@ -1,0 +1,14 @@
+g3:ens:d7_bucle contra el grupo de decisión (1000 partidas por rival, max_steps = 200):
+   contra            v0: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  3.3 /  0.5 |  107 s
+                        causas: {'gana por choque': 1000}
+   contra     codicioso: gana  90.0 % | empate  0.3 % | pierde   9.7 % | frutas  4.6 /  5.9 |  233 s
+                        causas: {'empate por choque simultáneo': 2, 'empate por tiempo': 1, 'gana por choque': 900, 'pierde por choque': 87, 'pierde por choque simultáneo': 1, 'pierde por tiempo': 9}
+   contra  aleat_seguro: gana 100.0 % | empate  0.0 % | pierde   0.0 % | frutas  3.8 /  0.5 |  165 s
+                        causas: {'gana por choque': 1000}
+   contra            b1: gana  82.1 % | empate  0.1 % | pierde  17.8 % | frutas  5.1 /  6.6 |  289 s
+                        causas: {'empate por choque simultáneo': 1, 'gana por choque': 821, 'pierde por choque': 133, 'pierde por tiempo': 45}
+   contra            b4: gana  71.6 % | empate  0.3 % | pierde  28.1 % | frutas  8.1 /  7.0 |  314 s
+                        causas: {'empate por tiempo': 3, 'gana por choque': 672, 'gana por tiempo': 44, 'pierde por choque': 228, 'pierde por tiempo': 53}
+   contra  red:c_base_0: gana  96.2 % | empate  0.0 % | pierde   3.8 % | frutas  4.6 /  0.7 |  189 s
+                        causas: {'gana por choque': 893, 'gana por tiempo': 69, 'pierde por choque': 37, 'pierde por tiempo': 1}
+   MEDIA: gana 90.0 % | empate 0.1 %

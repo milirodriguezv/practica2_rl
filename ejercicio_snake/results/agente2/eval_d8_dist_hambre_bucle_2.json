@@ -1,0 +1,97 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 88.0,
+  "pct_pierde": 2.0,
+  "pct_empate": 10.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 20,
+   "gana por choque": 176,
+   "pierde por choque": 4
+  },
+  "frutas_a": 1.175,
+  "frutas_b": 1.89,
+  "pasos_medios": 14.04
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 62.0,
+  "pct_pierde": 23.5,
+  "pct_empate": 14.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 29,
+   "gana por choque": 124,
+   "pierde por choque": 45,
+   "pierde por tiempo": 2
+  },
+  "frutas_a": 4.74,
+  "frutas_b": 5.525,
+  "pasos_medios": 51.805
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 53.5,
+  "pct_pierde": 46.0,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 1,
+   "gana por choque": 106,
+   "gana por tiempo": 1,
+   "pierde por choque": 82,
+   "pierde por tiempo": 10
+  },
+  "frutas_a": 8.825,
+  "frutas_b": 7.31,
+  "pasos_medios": 95.95
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 58.0,
+  "pct_pierde": 25.5,
+  "pct_empate": 16.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 21,
+   "empate por tiempo": 12,
+   "gana por choque": 107,
+   "gana por tiempo": 9,
+   "pierde por choque": 51
+  },
+  "frutas_a": 6.165,
+  "frutas_b": 1.065,
+  "pasos_medios": 71.265
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 59.5,
+  "pct_pierde": 40.0,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 1,
+   "gana por choque": 119,
+   "pierde por choque": 78,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 1
+  },
+  "frutas_a": 8.635,
+  "frutas_b": 8.835,
+  "pasos_medios": 87.845
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 63.5,
+  "pct_pierde": 28.5,
+  "pct_empate": 8.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 15,
+   "empate por tiempo": 1,
+   "gana por choque": 114,
+   "gana por tiempo": 13,
+   "pierde por choque": 57
+  },
+  "frutas_a": 7.84,
+  "frutas_b": 1.365,
+  "pasos_medios": 77.875
+ },
+ "pct_gana_medio": 65.375,
+ "pct_gana_medio_ref": 61.5
+}

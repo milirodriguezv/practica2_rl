@@ -316,7 +316,7 @@ def features_duelo(obs, yo):
 #    Poda: el mínimo para en cuanto una respuesta me mata; el máximo, en cuanto una acción llega a k.
 #    La fruta que aparece tras comer es desconocida: en la simulación la fruta desaparece.
 
-K_BUSQUEDA = 5          # 1,3 ms por acción de media (3 ms como máximo); K = 1 equivale al filtro G1
+K_BUSQUEDA = 7          # v8: 6 ms por acción de media (61 ms como máximo); con K = 5, 1,4 ms. K = 1 equivale al filtro G1
 SIN_FRUTA = (-1, -1)
 
 
@@ -504,7 +504,7 @@ def _accion_1(obs, height, width):
 
 
 def q_duelo(obs, yo):
-    """Q(s, ·) del ensamble de 3 redes (media) visto desde la serpiente 'yo'."""
+    """Q(s, ·) del ensamble de redes (media de las 6) visto desde la serpiente 'yo'."""
     f = features_duelo(obs, yo)
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
@@ -524,9 +524,9 @@ def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
 
 
 def _accion_2(obs, height, width):
-    """Agente 2: ensamble de 3 redes Q entrenadas con Double DQN en el duelo (liga de rivales y un
-    premio pequeño por fruta, 0,05: experimento d5_fruta005 del paso 6) + filtro de seguridad G3 (de las acciones, solo las que aseguran sobrevivir más
-    jugadas, hasta K = 5, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
+    """Agente 2: ensamble de 6 redes Q (6 semillas) entrenadas con Double DQN en el duelo (liga de rivales
+    y un premio pequeño por fruta, 0,05: experimento d5_fruta005) + filtro de seguridad G3 (de las acciones,
+    solo las que aseguran sobrevivir más jugadas, hasta K = 7, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
     partida, probar otra acción igual de segura).
 
     Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el

@@ -1,0 +1,2 @@
+v8: 6 redes, K = 7 | v7: 3 redes, K = 5
+v8 contra v7 (500 partidas, max_steps = 1000): gana 53.6 % | empate 0.0 % | pierde 46.4 % | frutas 10.4 / 9.5 | errores v8 0, v7 0
