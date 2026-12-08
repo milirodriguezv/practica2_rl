@@ -15,6 +15,7 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
 """
 
 import os
+import time
 from collections import deque
 
 import numpy as np
@@ -315,8 +316,16 @@ def features_duelo(obs, yo):
 #      V(e, k)       = máx. sobre mis acciones a de [mín. sobre las del rival b de f(e, a, b, k)];  V(·, 0) = 0
 #    Poda: el mínimo para en cuanto una respuesta me mata; el máximo, en cuanto una acción llega a k.
 #    La fruta que aparece tras comer es desconocida: en la simulación la fruta desaparece.
+#    Presupuesto de tiempo (paso 9.2): no sabemos si el torneo limita el tiempo por acción, así que la
+#    búsqueda se hace por profundización iterativa: K = 1, 3, 5, 7 mientras quede tiempo. Si el reloj pasa
+#    del límite en mitad de un K, ese K se abandona y se usan los horizontes del último K COMPLETO. Si K = 7
+#    termina a tiempo (lo normal: ≈ 6 ms de media), la decisión es la misma que sin presupuesto.
 
-K_BUSQUEDA = 7          # v8: 6 ms por acción de media (61 ms como máximo); con K = 5, 1,4 ms. K = 1 equivale al filtro G1
+K_BUSQUEDA = 7          # K máximo. v9: 6 ms por acción de media (≈ 37 ms como máximo); con K = 5, 1,4 ms. K = 1 = filtro G1
+PASOS_K = (1, 3, 5)     # K anteriores de la profundización iterativa (K = 1 siempre se completa: no mira el reloj)
+PRESUPUESTO_S = 0.05    # tiempo máximo de búsqueda por llamada a snake_agent_2, en segundos
+CORTES = 0              # veces que se acabó el tiempo antes de completar K_BUSQUEDA (para las pruebas)
+_limite = None          # instante (time.perf_counter) en que hay que parar; None = sin límite
 SIN_FRUTA = (-1, -1)
 
 
@@ -400,10 +409,16 @@ def _peor_respuesta(e, a, k):
     return peor
 
 
+class _SinTiempo(Exception):
+    """Se ha acabado el presupuesto de tiempo en mitad de una búsqueda."""
+
+
 def _V(e, k):
     """máx. sobre mis 3 acciones de la peor respuesta del rival."""
     if k == 0:
         return 0
+    if _limite is not None and time.perf_counter() > _limite:
+        raise _SinTiempo
     mejor = 0
     for a in range(3):
         mejor = max(mejor, _peor_respuesta(e, a, k))
@@ -416,6 +431,24 @@ def horizontes(obs, yo, K=K_BUSQUEDA):
     """[horizonte(izquierda), horizonte(recto), horizonte(derecha)], cada uno entre 0 y K."""
     e = estado_desde_obs(obs, yo)
     return [_peor_respuesta(e, a, K) for a in range(3)]
+
+
+def horizontes_con_tiempo(obs, candidatos, inicio):
+    """horizontes(obs, yo, K) para cada serpiente candidata, con el K más alto (de PASOS_K + K_BUSQUEDA) que
+    se complete PARA TODAS antes de inicio + PRESUPUESTO_S. Todas las acciones y candidatas usan el mismo K,
+    para que los horizontes sean comparables."""
+    global _limite, CORTES
+    mejor = None
+    for K in [k for k in PASOS_K if k < K_BUSQUEDA] + [K_BUSQUEDA]:
+        _limite = None if K == 1 else inicio + PRESUPUESTO_S
+        try:
+            mejor = [horizontes(obs, yo, K) for yo in candidatos]
+        except _SinTiempo:
+            CORTES += 1
+            break
+        finally:
+            _limite = None
+    return mejor
 
 
 # 5. Memoria de la partida en el duelo: identidad y bucles
@@ -529,13 +562,15 @@ def _accion_2(obs, height, width):
     penalización pequeña por paso tras 30 sin comer, 0,002 (d7_hambre, semillas 0-5: comen más). Q es la
     media de las 12. Más el filtro de seguridad G3 (de las acciones,
     solo las que aseguran sobrevivir más jugadas, hasta K = 7, haga lo que haga el rival) + anti-bucle (si la situación ya se vio en esta
-    partida, probar otra acción igual de segura).
+    partida, probar otra acción igual de segura). La búsqueda de G3 tiene un presupuesto de tiempo
+    (PRESUPUESTO_S): si no le da tiempo a K = 7, usa el último K completo (5, 3 o 1).
 
     Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
     ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
     de la sección 5. Mientras haya duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
     acción buena sea cual sea la nuestra) y el filtro usa el peor horizonte de los dos puntos de vista.
     El tamaño del tablero se lee de la observación."""
+    inicio = time.perf_counter()       # el presupuesto de tiempo cuenta desde aquí
     if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
         return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
     m = candidatos_identidad(obs)      # memoria de la partida (también con el id: la usan los bucles)
@@ -550,7 +585,7 @@ def _accion_2(obs, height, width):
             candidatos = [1]
     q = np.min([q_duelo(obs, yo) for yo in candidatos], axis=0)
     ya_probadas = m["vistas"].setdefault(m["firma"], set())
-    accion = filtro_g3(q, [horizontes(obs, yo) for yo in candidatos], ya_probadas)
+    accion = filtro_g3(q, horizontes_con_tiempo(obs, candidatos, inicio), ya_probadas)
     ya_probadas.add(accion)
     m["accion"] = accion
     return accion

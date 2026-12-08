@@ -1,0 +1,7 @@
+candidata: 15 redes (v9+d11_hambre_largo_0+d11_hambre_largo_1+d11_hambre_largo_2), K = 7 | val3, 500 partidas, max_steps = 200
+   contra         g3k7:ens:d9_largo005: gana  46.4 % | empate  0.2 % | pierde  53.4 % | frutas  9.5 / 10.6
+   contra            g3k7:ens:d10_liga: gana  48.8 % | empate  1.2 % | pierde  50.0 % | frutas 10.1 / 10.5
+   contra         g3k7:ens:d6_fruta003: gana  73.8 % | empate  1.2 % | pierde  25.0 % | frutas 10.0 /  5.9
+   contra             g3k7:ens:d5_400k: gana  48.8 % | empate  1.6 % | pierde  49.6 % | frutas 11.0 / 13.1
+   MEDIA val3: 54.4 % | errores 0
+   3896 s

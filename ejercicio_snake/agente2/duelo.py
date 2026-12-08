@@ -107,6 +107,13 @@ class DuelEnv(gym.Env):
       coef_hambre −coef_hambre por paso cuando llevo más de PASOS_HAMBRE pasos sin comer.
       coef_bucle  −coef_bucle si repito (cabeza, dirección, longitud) de alguno de los últimos VENTANA_BUCLE pasos.
 
+    Añadidos del paso 9 (robustez a la duración; desactivados por defecto):
+      tope_hambre       el castigo por hambre acumulado en una partida no pasa de este valor (p. ej. 0,3).
+                        Con partidas largas, −0,002 por paso podría sumar más que perder (−1). 0 = sin tope.
+      duracion_partida  [mín, máx]: cada partida dura un max_steps al azar en ese rango (p. ej. [100, 1000]),
+                        para no aprender solo partidas de 200 pasos. No es una recompensa, pero va en este
+                        diccionario para que quede guardada en la configuración del experimento.
+
     Fin de partida: SIEMPRE terminated=True, también cuando se agota el tiempo. En el duelo, el tiempo
     no es un corte artificial: la partida acaba y se decide el ganador, así que no hay futuro que
     estimar (y = r). Por eso truncated es siempre False."""
@@ -117,7 +124,8 @@ class DuelEnv(gym.Env):
     def __init__(self, rival, features, n_features, rows=8, cols=8, max_steps=200, periodic=False, recompensa=None):
         super().__init__()
         self.recompensa = {"coef_fruta": 0.0, "coef_largo": 0.0, "gamma": 0.99, "coef_choque": 0.0,
-                           "coef_dist": 0.0, "coef_hambre": 0.0, "coef_bucle": 0.0, **(recompensa or {})}
+                           "coef_dist": 0.0, "coef_hambre": 0.0, "coef_bucle": 0.0, "tope_hambre": 0.0,
+                           "duracion_partida": None, **(recompensa or {})}
         self.rivales = list(rival) if isinstance(rival, (list, tuple)) else [rival]
         self.features = features
         self.env = TwoSnakeGymEnv(rows=rows, cols=cols, max_steps=max_steps, periodic=periodic)
@@ -129,10 +137,14 @@ class DuelEnv(gym.Env):
         super().reset(seed=seed)             # siembra self.np_random -> lados y partidas reproducibles
         self.yo = int(self.np_random.integers(2))
         self.rival = self.rivales[int(self.np_random.integers(len(self.rivales)))]
+        if self.recompensa["duracion_partida"]:          # paso 9: duración al azar (el entorno la lee en step)
+            lo, hi = self.recompensa["duracion_partida"]
+            self.env.max_steps = int(self.np_random.integers(lo, hi + 1))
         self.obs, info = self.env.reset(seed=int(self.np_random.integers(2**31)))
         self.paso = 0                        # la observación no trae el número de paso: lo contamos aquí
         self.frutas = [0, 0]                 # info["scores"] del paso anterior
         self.sin_comer = 0                   # pasos desde mi última fruta (coef_hambre)
+        self.hambre_total = 0.0              # castigo por hambre ya cobrado en esta partida (tope_hambre)
         self.vistos = deque(maxlen=self.VENTANA_BUCLE)   # mis últimos (cabeza, dirección, longitud) (coef_bucle)
         return self.features(self.obs, self.yo, self.paso), {"yo": self.yo}
 
@@ -169,7 +181,11 @@ class DuelEnv(gym.Env):
             recompensa += cfg["gamma"] * phi_sig - phi
         self.sin_comer = 0 if comi else self.sin_comer + 1
         if self.sin_comer > self.PASOS_HAMBRE:
-            recompensa -= cfg["coef_hambre"]
+            castigo = cfg["coef_hambre"]
+            if cfg["tope_hambre"]:                      # paso 9: no cobrar más que el tope en toda la partida
+                castigo = min(castigo, cfg["tope_hambre"] - self.hambre_total)
+            recompensa -= castigo
+            self.hambre_total += castigo
         if resultado is None and cfg["coef_bucle"]:
             yo_ahora = (tuple(self.obs[f"head_{yo}"]), int(self.obs[f"direction_{yo}"]), int(self.obs[f"length_{yo}"]))
             if yo_ahora in self.vistos:

@@ -1,0 +1,101 @@
+{
+ "b0": {
+  "n": 200,
+  "pct_gana": 97.5,
+  "pct_pierde": 2.0,
+  "pct_empate": 0.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 1,
+   "gana por choque": 195,
+   "pierde por choque": 4
+  },
+  "frutas_a": 0.41,
+  "frutas_b": 5.0,
+  "pasos_medios": 32.435
+ },
+ "b1": {
+  "n": 200,
+  "pct_gana": 35.5,
+  "pct_pierde": 63.5,
+  "pct_empate": 1.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 2,
+   "gana por choque": 71,
+   "pierde por choque": 79,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 47
+  },
+  "frutas_a": 2.525,
+  "frutas_b": 15.74,
+  "pasos_medios": 131.42
+ },
+ "b4": {
+  "n": 200,
+  "pct_gana": 13.5,
+  "pct_pierde": 51.0,
+  "pct_empate": 35.5,
+  "causas": {
+   "empate por tiempo": 71,
+   "gana por choque": 18,
+   "gana por tiempo": 9,
+   "pierde por choque": 73,
+   "pierde por tiempo": 29
+  },
+  "frutas_a": 1.235,
+  "frutas_b": 1.98,
+  "pasos_medios": 143.51
+ },
+ "red:c_base_0": {
+  "n": 200,
+  "pct_gana": 48.5,
+  "pct_pierde": 22.5,
+  "pct_empate": 29.0,
+  "causas": {
+   "empate por choque simult\u00e1neo": 6,
+   "empate por tiempo": 52,
+   "gana por choque": 73,
+   "gana por tiempo": 24,
+   "pierde por choque": 27,
+   "pierde por tiempo": 18
+  },
+  "frutas_a": 1.905,
+  "frutas_b": 1.275,
+  "pasos_medios": 132.335
+ },
+ "b3": {
+  "n": 200,
+  "pct_gana": 28.5,
+  "pct_pierde": 36.5,
+  "pct_empate": 35.0,
+  "causas": {
+   "empate por tiempo": 70,
+   "gana por choque": 48,
+   "gana por tiempo": 9,
+   "pierde por choque": 43,
+   "pierde por choque simult\u00e1neo": 1,
+   "pierde por tiempo": 29
+  },
+  "frutas_a": 1.76,
+  "frutas_b": 9.325,
+  "pasos_medios": 169.995
+ },
+ "red:c_base_2": {
+  "n": 200,
+  "pct_gana": 57.5,
+  "pct_pierde": 21.0,
+  "pct_empate": 21.5,
+  "causas": {
+   "empate por choque simult\u00e1neo": 2,
+   "empate por tiempo": 41,
+   "gana por choque": 59,
+   "gana por tiempo": 56,
+   "pierde por choque": 19,
+   "pierde por tiempo": 23
+  },
+  "frutas_a": 2.425,
+  "frutas_b": 0.805,
+  "pasos_medios": 151.905
+ },
+ "pct_gana_medio": 48.75,
+ "pct_gana_medio_ref": 43.0
+}

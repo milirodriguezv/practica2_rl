@@ -1,0 +1,7 @@
+candidata: 12 redes (v9), K = 7 | val3, 300 partidas, max_steps = 1000
+   contra         g3k7:ens:d9_largo005: gana  50.0 % | empate  0.0 % | pierde  50.0 % | frutas 10.3 / 11.5
+   contra            g3k7:ens:d10_liga: gana  49.3 % | empate  0.0 % | pierde  50.7 % | frutas 10.3 / 11.2
+   contra         g3k7:ens:d6_fruta003: gana  63.0 % | empate  0.0 % | pierde  37.0 % | frutas 11.8 /  7.2
+   contra             g3k7:ens:d5_400k: gana  52.3 % | empate  0.0 % | pierde  47.7 % | frutas 10.9 / 13.5
+   MEDIA val3: 53.7 % | errores 0
+   2698 s
