@@ -4,11 +4,20 @@ import torch.nn as nn
 from torch.distributions import Categorical
 import gymnasium as gym
 import os
+import sys
+
+
+
+ENV_IDS = {"cartpole": "CartPole-v1", "lunarlander": "LunarLander-v3"}
+MAX_STEPS = {"cartpole": 100_000, "lunarlander": 500_000}
+
+
 
 device = torch.device("cpu")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 RESULTS_DIR = os.path.join(ROOT, "results")
+CHECKPOINT_DIR = os.path.join(HERE, "checkpoints")
 
 """
 La política(decide que hacer en cada estado) es una red neuronal que recibe como entrada el estado del entorno y devuelve un vector de preferencias (una preferencia por cada acción posible).
@@ -72,7 +81,7 @@ def compute_returns(rewards, gamma):
     return returns    
 
 
-def train_reinforce(env, policy, max_steps=100000, gamma=0.99, lr=1e-3, seed=0, log_every=50):
+def train_reinforce(env, policy, max_steps=100000, gamma=0.99, lr=1e-3, seed=0, log_every=50, use_gamma_t=True):
     """Entrena la política con REINFORCE (S&B p. 328). Devuelve el historial de retornos."""
     optimizer = torch.optim.Adam(policy.parameters(), lr=lr)
     history = {"returns": [], "steps": []}
@@ -95,7 +104,10 @@ def train_reinforce(env, policy, max_steps=100000, gamma=0.99, lr=1e-3, seed=0, 
 
         #Luego aprender del episodio
         returns = torch.tensor(compute_returns(rewards, gamma), dtype=torch.float32, device=device)
-        discounts = gamma ** torch.arange(len(rewards), dtype=torch.float32, device=device)
+        if use_gamma_t:
+            discounts = gamma ** torch.arange(len(rewards), dtype=torch.float32, device=device)
+        else:
+            discounts = torch.ones(len(rewards), dtype=torch.float32, device=device)
         log_probs_t = torch.stack(log_probs)
         loss = -(discounts * returns * log_probs_t).sum()
 
@@ -114,8 +126,7 @@ def train_reinforce(env, policy, max_steps=100000, gamma=0.99, lr=1e-3, seed=0, 
 
 
 
-def train_reinforce_baseline(env, policy, value_net, max_steps=100_000, gamma=0.99,
-                             lr_policy=1e-3, lr_value=1e-3, seed=0, log_every=50):
+def train_reinforce_baseline(env, policy, value_net, max_steps=100_000, gamma=0.99, lr_policy=1e-3, lr_value=1e-3, seed=0, log_every=50, use_gamma_t=True):
     """REINFORCE con baseline v(s, w) Devuelve el historial de retornos."""
     opt_policy = torch.optim.Adam(policy.parameters(), lr=lr_policy)
     opt_value = torch.optim.Adam(value_net.parameters(), lr=lr_value)
@@ -140,7 +151,10 @@ def train_reinforce_baseline(env, policy, value_net, max_steps=100_000, gamma=0.
 
         # G, gamma^t, ln pi y los estados como tensores
         returns = torch.tensor(compute_returns(rewards, gamma), dtype=torch.float32, device=device)
-        discounts = gamma ** torch.arange(len(rewards), dtype=torch.float32, device=device)
+        if use_gamma_t:
+            discounts = gamma ** torch.arange(len(rewards), dtype=torch.float32, device=device)
+        else:
+            discounts = torch.ones(len(rewards), dtype=torch.float32, device=device)
         log_probs_t = torch.stack(log_probs)
         states_t = torch.as_tensor(np.array(states), dtype=torch.float32, device=device)
 
@@ -170,8 +184,8 @@ def train_reinforce_baseline(env, policy, value_net, max_steps=100_000, gamma=0.
 
     return history
 
-def evaluate(env, policy, n_episodes=20, seed=10_000):
-    """Juega n_episodes eligiendo siempre la acción más probable. Devuelve el array de retornos."""
+def evaluate(env, policy, n_episodes=20, seed=10_000, greedy=True):
+    """Juega n_episodes con la acción más probable (greedy=True) o sorteándola (greedy=False). Devuelve el array de retornos."""
     returns = []
     for i in range(n_episodes):
         state, _ = env.reset(seed=seed + i)
@@ -179,7 +193,10 @@ def evaluate(env, policy, n_episodes=20, seed=10_000):
         while not done:
             with torch.no_grad():
                 logits = policy(torch.as_tensor(state, dtype=torch.float32, device=device))
-            action = logits.argmax().item()
+            if greedy:
+                action = logits.argmax().item()
+            else:
+                action = Categorical(logits=logits).sample().item()
             state, reward, terminated, truncated, _ = env.step(action)
             total += reward
             done = terminated or truncated
@@ -187,29 +204,40 @@ def evaluate(env, policy, n_episodes=20, seed=10_000):
     return np.array(returns, dtype=np.float32)
 
 
-def save_results(history, eval_returns, algo, env_name, seed, results_dir=RESULTS_DIR):
+def save_results(history, eval_returns, eval_returns_sample, algo, env_name, seed, results_dir=RESULTS_DIR):
     """Guarda results/{algo}_{env}_{seed}.npz con el mismo formato que DQN."""
     os.makedirs(results_dir, exist_ok=True)
     path = os.path.join(results_dir, f"{algo}_{env_name}_{seed}.npz")
     np.savez(path,
              returns=np.array(history["returns"], dtype=np.float32),
              steps=np.array(history["steps"], dtype=np.int64),
-             eval_returns=eval_returns)
+             eval_returns=eval_returns,
+             eval_returns_sample=eval_returns_sample)
     return path
 
 
-
 if __name__ == "__main__":
-    ALGO = "reinforce_baseline"   # "reinforce" o "reinforce_baseline"
-    for seed in [0, 1, 2]:
+    ALGO = sys.argv[1]   # reinforce, reinforce_baseline, reinforce_nogt, reinforce_baseline_nogt
+    ENV = sys.argv[2]    # cartpole o lunarlander
+    SEEDS = [int(s) for s in sys.argv[3:]] or [0, 1, 2]
+    use_gamma_t = not ALGO.endswith("_nogt")
+    torch.set_num_threads(1)
+    for seed in SEEDS:
         torch.manual_seed(seed)
-        env = gym.make("CartPole-v1")
-        policy = PolicyNetwork(4, 2).to(device)
-        if ALGO == "reinforce":
-            history = train_reinforce(env, policy, max_steps=100_000, seed=seed)
+        env = gym.make(ENV_IDS[ENV])
+        obs_dim = env.observation_space.shape[0]
+        n_actions = env.action_space.n
+        policy = PolicyNetwork(obs_dim, n_actions).to(device)
+        if ALGO.startswith("reinforce_baseline"):
+            value_net = ValueNetwork(obs_dim).to(device)
+            history = train_reinforce_baseline(env, policy, value_net, max_steps=MAX_STEPS[ENV],
+                                               seed=seed, use_gamma_t=use_gamma_t)
         else:
-            value_net = ValueNetwork(4).to(device)
-            history = train_reinforce_baseline(env, policy, value_net, max_steps=100_000, seed=seed)
-        eval_returns = evaluate(gym.make("CartPole-v1"), policy, seed=10_000 + seed)
-        path = save_results(history, eval_returns, ALGO, "cartpole", seed)
-        print(f"[{ALGO} semilla {seed}] evaluación: {eval_returns.mean():.1f} ± {eval_returns.std():.1f} | guardado en {path}")
+            history = train_reinforce(env, policy, max_steps=MAX_STEPS[ENV], seed=seed, use_gamma_t=use_gamma_t)
+        eval_returns = evaluate(gym.make(ENV_IDS[ENV]), policy, seed=10_000 + seed)
+        eval_returns_sample = evaluate(gym.make(ENV_IDS[ENV]), policy, seed=10_000 + seed, greedy=False)
+        path = save_results(history, eval_returns, eval_returns_sample, ALGO, ENV, seed)
+        os.makedirs(CHECKPOINT_DIR, exist_ok=True)
+        torch.save(policy.state_dict(), os.path.join(CHECKPOINT_DIR, f"{ALGO}_{ENV}_{seed}.pt"))
+        print(f"[{ALGO} {ENV} semilla {seed}] evaluación greedy: {eval_returns.mean():.1f} ± {eval_returns.std():.1f}"
+              f" | sorteando: {eval_returns_sample.mean():.1f} ± {eval_returns_sample.std():.1f} | guardado en {path}")
