@@ -1,0 +1,20 @@
+1. Características: 2000/2000 idénticas
+2. Pesos a1_r0 <- f3_ddqn_0.pt: diferencia máx. de Q = 1.1e-05, misma acción en todas: True
+2. Pesos a1_r1 <- f3_ddqn_1.pt: diferencia máx. de Q = 7.6e-06, misma acción en todas: True
+2. Pesos a1_r2 <- f3_ddqn_2.pt: diferencia máx. de Q = 7.6e-06, misma acción en todas: True
+3. Características del duelo: 2000/2000 idénticas
+2. Pesos a2_r0 <- d5_fruta005_0.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r1 <- d5_fruta005_1.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r2 <- d5_fruta005_2.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r3 <- d5_fruta005_3.pt: diferencia máx. de Q = 6.0e-07, misma acción en todas: True
+2. Pesos a2_r4 <- d5_fruta005_4.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r5 <- d5_fruta005_5.pt: diferencia máx. de Q = 7.2e-07, misma acción en todas: True
+2. Pesos a2_r6 <- d7_hambre_0.pt: diferencia máx. de Q = 6.0e-07, misma acción en todas: True
+2. Pesos a2_r7 <- d7_hambre_1.pt: diferencia máx. de Q = 6.0e-07, misma acción en todas: True
+2. Pesos a2_r8 <- d7_hambre_2.pt: diferencia máx. de Q = 5.4e-07, misma acción en todas: True
+2. Pesos a2_r9 <- d7_hambre_3.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r10 <- d7_hambre_4.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+2. Pesos a2_r11 <- d7_hambre_5.pt: diferencia máx. de Q = 4.8e-07, misma acción en todas: True
+3. Agente 2 (g3k7:mix:d5_fruta005_0+d5_fruta005_1+d5_fruta005_2+d5_fruta005_3+d5_fruta005_4+d5_fruta005_5+d7_hambre_0+d7_hambre_1+d7_hambre_2+d7_hambre_3+d7_hambre_4+d7_hambre_5): 2000/2000 acciones idénticas, siempre int: True
+4. Observación final (19 partidas con una serpiente muerta): devuelve int: True; errores capturados por la protección: 0
+TODO COINCIDE

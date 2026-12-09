@@ -1,5 +1,5 @@
 """
-Prueba de la fase H: snake_agent_2 llamado con la firma oficial (obs, height, width), sin id, tiene que
+Prueba de la fase H: snake_agent_2 llamado con la firma ANTIGUA (obs, height, width), sin id, tiene que
 deducir qué serpiente controla (sección 4 de snake_agents.py).
 
   1. Acierto: en cada paso, los candidatos de la memoria tienen que incluir la serpiente real.

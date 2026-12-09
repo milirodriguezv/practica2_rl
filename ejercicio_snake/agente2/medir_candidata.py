@@ -20,6 +20,10 @@ Variables de entorno (paso 9.2):
     CODIGO=entrega   la candidata usa el snake_agents.py actual de la entrega (por defecto, la copia de la v9).
                      Las redes siguen siendo las de REDES ('v9' = las del .npz de esa carpeta).
     PRESUPUESTO=s    presupuesto de tiempo por acción (solo si el código lo tiene, p. ej. 0.005).
+Paso 10:
+    CODIGO=p10       la candidata usa agente2/candidata_p10/snake_agents.py (entrega + interruptores).
+    IDEA1=0|1|2      victoria forzada en la búsqueda (0 = como la v9; 1 = k + 1; 2 = 2k + 1, "ganar antes").
+    IDEA1B=0|1       victoria forzada con una búsqueda aparte, con el tiempo sobrante (1 = activada).
 """
 
 import importlib.util
@@ -38,6 +42,9 @@ from agente2.train import agente_por_nombre
 from agente2.evaluar_grupo import evaluar_grupo
 
 DIR_V9 = os.path.join(resultados(2), "referencia_v9")
+DIR_P10 = os.path.join(RAIZ, "agente2", "candidata_p10")
+CARPETAS = {"entrega": RAIZ, "p10": DIR_P10}
+IDEAS = ("IDEA1", "IDEA1B")       # interruptores del paso 10 que se leen del entorno
 REDES_V9 = [f"d5_fruta005_{s}" for s in range(6)] + [f"d7_hambre_{s}" for s in range(6)]
 
 GRUPOS = {
@@ -66,7 +73,7 @@ def lista_redes(texto):
 
 def candidata(texto_redes, K):
     """Copia de la v9 congelada (o de la entrega, con CODIGO=entrega) con las redes y el K pedidos."""
-    mod = cargar_modulo("candidata", RAIZ if os.environ.get("CODIGO") == "entrega" else DIR_V9)
+    mod = cargar_modulo("candidata", CARPETAS.get(os.environ.get("CODIGO"), DIR_V9))
     if texto_redes != "v9":
         nuevas = []
         for r in lista_redes(texto_redes):
@@ -77,6 +84,10 @@ def candidata(texto_redes, K):
     mod.K_BUSQUEDA = K                       # código con presupuesto de tiempo (9.2): K máximo
     if "PRESUPUESTO" in os.environ:
         mod.PRESUPUESTO_S = float(os.environ["PRESUPUESTO"])
+    for idea in IDEAS:
+        if idea in os.environ:
+            assert hasattr(mod, idea), f"{idea} pedida, pero el código de la candidata no la tiene"
+            setattr(mod, idea, int(os.environ[idea]))
     return mod
 
 
@@ -85,13 +96,14 @@ if __name__ == "__main__":
     n, ms = int(sys.argv[4]), int(sys.argv[5])
     torch.set_num_threads(1)
     mod = candidata(texto_redes, K)
-    yo = lambda obs, j: mod.snake_agent_2(obs, int(obs["height"]), int(obs["width"]))
-    print(f"candidata: {len(mod.REDES_2)} redes ({texto_redes}), K = {K} | {prueba}, {n} partidas, max_steps = {ms}",
-          flush=True)
+    yo = lambda obs, j: mod.snake_agent_2(obs, j)        # firma oficial (enunciado v04)
+    ideas = " ".join(f"{i}={getattr(mod, i)}" for i in IDEAS if hasattr(mod, i))
+    print(f"candidata: {len(mod.REDES_2)} redes ({texto_redes}), K = {K} {ideas} | {prueba}, {n} partidas, "
+          f"max_steps = {ms}", flush=True)
     t0 = time.time()
     if prueba == "cara":
         v9 = cargar_modulo("v9", DIR_V9)
-        otro = lambda obs, j: v9.snake_agent_2(obs, int(obs["height"]), int(obs["width"]))
+        otro = lambda obs, j: v9.snake_agent_2(obs, j)
         x = enfrentar(yo, otro, n, ms)
         print(f"   contra v9: gana {x['pct_gana']:.1f} % | empate {x['pct_empate']:.1f} % | pierde {x['pct_pierde']:.1f} % "
               f"| frutas {x['frutas_a']:.1f} / {x['frutas_b']:.1f} | errores {mod.ERRORES} / v9 {v9.ERRORES}")

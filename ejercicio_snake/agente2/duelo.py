@@ -9,8 +9,8 @@ Piezas comunes del agente 2 (dos serpientes, double_snake.py):
                          el rival es una función fija.
 
 Convención interna de los agentes del duelo: agente(obs, yo) -> 0, 1 o 2, con yo = 0 o 1
-(la serpiente que controla). El adaptador a la firma oficial snake_agent_2(obs, height, width)
-se hace en la entrega (fase H).
+(la serpiente que controla), la misma que la firma oficial snake_agent_2(obs, id) del enunciado v04.
+La entrega acepta también la firma antigua (obs, height, width), deduciendo la serpiente (fase H).
 """
 
 import os

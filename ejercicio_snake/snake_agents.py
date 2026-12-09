@@ -1,5 +1,7 @@
 """
-ENTREGA de Snake: snake_agent_1(obs, height, width) y snake_agent_2(obs, height, width).
+ENTREGA de Snake: snake_agent_1(obs) y snake_agent_2(obs, id) (firmas oficiales, enunciado v04).
+id = 0 o 1, la serpiente que controla el agente 2. El tamaño del tablero se lee de obs["height"] y
+obs["width"]. Por robustez se aceptan también las firmas antiguas (obs, height, width).
 
 Devuelven un entero: 0 = girar a la izquierda, 1 = seguir recto, 2 = girar a la derecha.
 
@@ -452,7 +454,8 @@ def horizontes_con_tiempo(obs, candidatos, inicio):
 
 
 # 5. Memoria de la partida en el duelo: identidad y bucles
-#    Identidad. La firma oficial snake_agent_2(obs, height, width) no dice qué serpiente controlamos. Se deduce
+#    Identidad. Con la firma oficial snake_agent_2(obs, id) la sabemos: es el id. Con la firma antigua
+#    snake_agent_2(obs, height, width) (se sigue aceptando, por robustez) no se sabe, y se deduce
 #    recordando la acción que devolvimos: en el paso siguiente, nuestra serpiente es aquella cuya
 #    dirección cambió según esa acción, direction_nueva = (direction_anterior + acción − 1) % 4.
 #    Si las dos serpientes giraron igual, sigue la duda y se resuelve en un paso posterior.
@@ -464,7 +467,7 @@ def horizontes_con_tiempo(obs, candidatos, inicio):
 
 _firma_actual = None    # firma de la última observación recibida
 _n_llamada = 0          # cuántas llamadas ha habido ya con esa observación (0 = primer jugador)
-_memoria = {}           # n_llamada -> {"firma": de la obs anterior, "accion": la devuelta, "candidatos": {0, 1},
+_memoria = {}           # n_llamada (o ("id", id) si nos dan el id) -> {"firma": de la obs anterior, "accion": la devuelta, "candidatos": {0, 1},
                         #               "vistas": {firma: acciones ya tomadas en esa situación}}
 
 
@@ -498,16 +501,21 @@ def _es_paso_siguiente(prev, actual):
     return True
 
 
-def candidatos_identidad(obs):
+def candidatos_identidad(obs, yo=None):
     """Memoria de esta partida para esta llamada, con m["candidatos"] = serpientes (0, 1 o las dos) que
-    pueden ser la nuestra. Detecta las partidas nuevas y actualiza la identidad."""
+    pueden ser la nuestra. Detecta las partidas nuevas y actualiza la identidad. Si nos dan el id ('yo'),
+    la memoria es la de esa serpiente (sirve aunque el programa llame a las dos en cualquier orden)."""
     global _firma_actual, _n_llamada
     firma = _firma(obs)
-    if firma == _firma_actual:
-        _n_llamada += 1             # otra llamada con la misma obs: el otro jugador
+    if yo is not None:
+        clave = ("id", yo)
     else:
-        _firma_actual, _n_llamada = firma, 0
-    m = _memoria.get(_n_llamada)
+        if firma == _firma_actual:
+            _n_llamada += 1         # otra llamada con la misma obs: el otro jugador
+        else:
+            _firma_actual, _n_llamada = firma, 0
+        clave = _n_llamada
+    m = _memoria.get(clave)
     if m is None or not _es_paso_siguiente(m["firma"], firma):
         m = {"candidatos": {0, 1}, "vistas": {}}   # partida nueva: puede ser cualquiera de las dos
     else:
@@ -516,7 +524,7 @@ def candidatos_identidad(obs):
         if not m["candidatos"]:     # no debería pasar; por si acaso, se vuelve a empezar
             m["candidatos"] = {0, 1}
     m["firma"] = firma
-    _memoria[_n_llamada] = m
+    _memoria[clave] = m
     return m
 
 
@@ -556,7 +564,7 @@ def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
     return int(max(nuevas or candidatas, key=lambda a: q[a]))
 
 
-def _accion_2(obs, height, width):
+def _accion_2(obs, yo=None):
     """Agente 2: ensamble de 12 redes Q entrenadas con Double DQN en el duelo (liga de rivales): 6 con un
     premio pequeño por fruta, 0,05 (experimento d5_fruta005, semillas 0-5), y 6 con ese premio más una
     penalización pequeña por paso tras 30 sin comer, 0,002 (d7_hambre, semillas 0-5: comen más). Q es la
@@ -565,17 +573,17 @@ def _accion_2(obs, height, width):
     partida, probar otra acción igual de segura). La búsqueda de G3 tiene un presupuesto de tiempo
     (PRESUPUESTO_S): si no le da tiempo a K = 7, usa el último K completo (5, 3 o 1).
 
-    Identidad: si el segundo argumento vale 0 o 1 (un tablero mide al menos 3), es el id, como en el
-    ejemplo del notebook agent(obs, 0) / agent(obs, 1). Si no (firma oficial), se deduce con la memoria
-    de la sección 5. Mientras haya duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
+    Identidad: 'yo' es el id (0 o 1) de la firma oficial snake_agent_2(obs, id). Si no lo hay (firma
+    antigua, snake_agent_2(obs, height, width)), se deduce con la memoria de la sección 5. Mientras haya
+    duda entre las dos serpientes, Q = el mínimo entre los dos casos (una
     acción buena sea cual sea la nuestra) y el filtro usa el peor horizonte de los dos puntos de vista.
     El tamaño del tablero se lee de la observación."""
     inicio = time.perf_counter()       # el presupuesto de tiempo cuenta desde aquí
     if int(obs["length_0"]) == 0 or int(obs["length_1"]) == 0:
         return ACCION_POR_DEFECTO      # observación final: una serpiente ya ha muerto, la partida acabó
-    m = candidatos_identidad(obs)      # memoria de la partida (también con el id: la usan los bucles)
-    if height in (0, 1):
-        candidatos = [int(height)]
+    m = candidatos_identidad(obs, yo)  # memoria de la partida (también con el id: la usan los bucles)
+    if yo is not None:
+        candidatos = [yo]
     else:
         candidatos = sorted(m["candidatos"])
         if len(candidatos) == 2 and _n_llamada == 1:
@@ -591,21 +599,39 @@ def _accion_2(obs, height, width):
     return accion
 
 
-def snake_agent_1(obs, height, width):
-    """Agente para una serpiente. Devuelve 0 (izquierda), 1 (recto) o 2 (derecha)."""
+def _id_serpiente(x):
+    """El id de la firma oficial: 0 o 1. Cualquier otra cosa (None, o la altura del tablero en la firma
+    antigua, que es como mínimo 3) = no sabemos qué serpiente somos."""
+    try:
+        v = int(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v in (0, 1) else None
+
+
+def snake_agent_1(obs, *resto, **opciones):
+    """Agente para una serpiente, firma oficial snake_agent_1(obs). Devuelve 0 (izquierda), 1 (recto) o
+    2 (derecha). El tamaño del tablero se lee de obs; por robustez acepta también (obs, height, width)."""
     global ERRORES
     try:
-        return _accion_1(obs, height, width)
+        if "height" in obs and "width" in obs:
+            height, width = int(obs["height"]), int(obs["width"])
+        else:                                      # observación sin el tamaño: firma antigua
+            height = opciones.get("height", resto[0] if len(resto) > 0 else None)
+            width = opciones.get("width", resto[1] if len(resto) > 1 else None)
+        return _accion_1(obs, int(height), int(width))
     except Exception:
         ERRORES += 1
         return ACCION_POR_DEFECTO
 
 
-def snake_agent_2(obs, height=None, width=None):
-    """Agente para dos serpientes. Devuelve 0 (izquierda), 1 (recto) o 2 (derecha)."""
+def snake_agent_2(obs, id=None, *resto, **opciones):
+    """Agente para dos serpientes, firma oficial snake_agent_2(obs, id), con id = 0 o 1 (la serpiente que
+    controlamos). Devuelve 0 (izquierda), 1 (recto) o 2 (derecha). Por robustez acepta también la firma
+    antigua (obs, height, width): sin id, deduce qué serpiente es la suya (sección 5)."""
     global ERRORES
     try:
-        return _accion_2(obs, height, width)
+        return _accion_2(obs, _id_serpiente(id))
     except Exception:
         ERRORES += 1
         _memoria.clear()               # memoria a medias: se empieza de cero en la llamada siguiente

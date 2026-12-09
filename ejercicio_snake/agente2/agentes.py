@@ -381,8 +381,8 @@ def aleat_seguro(obs, yo):
 
 
 def entrega(obs, yo):
-    """La entrega tal cual, con la firma oficial: no recibe 'yo', lo deduce (fase H)."""
-    return snake_agents.snake_agent_2(obs, int(obs["height"]), int(obs["width"]))
+    """La entrega tal cual, con la firma oficial snake_agent_2(obs, id) (enunciado v04)."""
+    return snake_agents.snake_agent_2(obs, yo)
 
 
 # Fase G: filtro de seguridad encima de la red
