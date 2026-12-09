@@ -1,0 +1,6 @@
+pareado: base [IDEA1B=1] / cand [IDEA1B=1,IDEA2=2] | 300 partidas por rival, max_steps = 200, semillas desde 30000, presupuesto 10.0 s
+                        b4: 300 partidas | base  90.3 % -> cand  82.3 % | discordantes 16 a favor / 40 en contra | diferencia -8.00 ± 4.81 (IC 95 %) | p = 0.002 | frutas 7.5 -> 8.8
+                   cazador: 300 partidas | base  79.0 % -> cand  75.3 % | discordantes 41 a favor / 52 en contra | diferencia -3.67 ± 6.30 (IC 95 %) | p = 0.300 | frutas 9.2 -> 10.4
+                       b2r: 300 partidas | base  99.0 % -> cand  97.0 % | discordantes 3 a favor / 9 en contra | diferencia -2.00 ± 2.26 (IC 95 %) | p = 0.146 | frutas 4.1 -> 5.0
+                     TOTAL: 900 partidas | base  89.4 % -> cand  84.9 % | discordantes 60 a favor / 101 en contra | diferencia -4.56 ± 2.75 (IC 95 %) | p = 0.002 | frutas 6.9 -> 8.0
+   errores: base 0, cand 0 | cortes: base 0, cand 0 | 2401 s

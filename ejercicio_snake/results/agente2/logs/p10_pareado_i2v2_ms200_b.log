@@ -1,0 +1,5 @@
+pareado: base [IDEA1B=1] / cand [IDEA1B=1,IDEA2=2] | 300 partidas por rival, max_steps = 200, semillas desde 30000, presupuesto 10.0 s
+      g3k7:ens:d6_fruta003: 300 partidas | base  86.7 % -> cand  79.0 % | discordantes 28 a favor / 51 en contra | diferencia -7.67 ± 5.75 (IC 95 %) | p = 0.013 | frutas 9.1 -> 14.1
+       g3k7:ens:d5_fruta02: 300 partidas | base  58.3 % -> cand  59.3 % | discordantes 60 a favor / 57 en contra | diferencia +1.00 ± 7.08 (IC 95 %) | p = 0.853 | frutas 10.1 -> 11.6
+                     TOTAL: 600 partidas | base  72.5 % -> cand  69.2 % | discordantes 88 a favor / 108 en contra | diferencia -3.33 ± 4.57 (IC 95 %) | p = 0.175 | frutas 9.6 -> 12.8
+   errores: base 0, cand 0 | cortes: base 0, cand 0 | 3719 s

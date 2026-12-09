@@ -44,7 +44,7 @@ from agente2.evaluar_grupo import evaluar_grupo
 DIR_V9 = os.path.join(resultados(2), "referencia_v9")
 DIR_P10 = os.path.join(RAIZ, "agente2", "candidata_p10")
 CARPETAS = {"entrega": RAIZ, "p10": DIR_P10}
-IDEAS = ("IDEA1", "IDEA1B")       # interruptores del paso 10 que se leen del entorno
+IDEAS = ("IDEA1", "IDEA1B", "IDEA2")     # interruptores del paso 10 que se leen del entorno
 REDES_V9 = [f"d5_fruta005_{s}" for s in range(6)] + [f"d7_hambre_{s}" for s in range(6)]
 
 GRUPOS = {

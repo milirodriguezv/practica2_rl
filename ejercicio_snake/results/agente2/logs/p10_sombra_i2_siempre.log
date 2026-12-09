@@ -1,0 +1,25 @@
+sombra: candidata [p10 IDEA1=0 IDEA1B=1 IDEA2=1] frente a la entrega | 10 partidas por rival, max_steps = 200
+  contra                     b4: {'gana': 8, 'empate': 0, 'pierde': 2} | acciones 1021, distintas 100 | victorias forzadas vistas 33 (cumplidas a tiempo: 33) | partidas con victoria vista 8 (ganadas 8)
+  contra                cazador: {'gana': 5, 'empate': 0, 'pierde': 5} | acciones 1216, distintas 112 | victorias forzadas vistas 29 (cumplidas a tiempo: 29) | partidas con victoria vista 5 (ganadas 5)
+  contra      g3k7:ens:d10_liga: {'gana': 5, 'empate': 0, 'pierde': 5} | acciones 1600, distintas 139 | victorias forzadas vistas 16 (cumplidas a tiempo: 16) | partidas con victoria vista 3 (ganadas 3)
+
+TOTAL: 3837 acciones, distintas 351 (9.15 %)
+  victorias forzadas vistas 78, cumplidas a tiempo (≤ d o ≤ K pasos) 78; partidas con alguna 16 (ganadas 16)
+  tiempo por acción de la candidata: media 10.7 ms, p99 31.1, máx. 42.9; por encima de 50 ms: 0
+  cortes por tiempo: candidata 0, entrega 1 | errores: candidata 0, entrega 0 | cortes en la búsqueda de la victoria (I1b): 3 | decisiones en las que actuó I2: 2215
+    distinta: paso 36, candidata 0 / entrega 2, horizontes [7, 7, 7] (K = 7)
+    distinta: paso 43, candidata 0 / entrega 2, horizontes [7, 7, 7] (K = 7)
+    distinta: paso 4, candidata 0 / entrega 1, horizontes [7, 7, 7] (K = 7)
+    distinta: paso 6, candidata 2 / entrega 0, horizontes [7, 0, 7] (K = 7)
+    distinta: paso 9, candidata 2 / entrega 1, horizontes [0, 7, 7] (K = 7)
+    distinta: paso 13, candidata 1 / entrega 2, horizontes [7, 7, 7] (K = 7)
+    distinta: paso 31, candidata 1 / entrega 0, horizontes [7, 7, 0] (K = 7)
+    distinta: paso 47, candidata 0 / entrega 2, horizontes [7, 0, 7] (K = 7)
+    distinta: paso 49, candidata 1 / entrega 0, horizontes [7, 7, 0] (K = 7)
+    distinta: paso 50, candidata 1 / entrega 0, horizontes [7, 7, 0] (K = 7)
+    distinta: paso 59, candidata 1 / entrega 2, horizontes [0, 7, 7] (K = 7)
+    distinta: paso 60, candidata 1 / entrega 2, horizontes [0, 7, 7] (K = 7)
+    distinta: paso 78, candidata 1 / entrega 2, horizontes [0, 7, 7] (K = 7)
+    distinta: paso 111, candidata 0 / entrega 1, horizontes [7, 7, 0] (K = 7)
+    distinta: paso 114, candidata 1 / entrega 2, horizontes [0, 7, 7] (K = 7)
+  77 s

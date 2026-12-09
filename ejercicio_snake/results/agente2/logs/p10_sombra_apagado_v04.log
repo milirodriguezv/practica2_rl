@@ -1,0 +1,10 @@
+sombra: candidata [p10 IDEA1=0 IDEA1B=0] frente a la entrega | 10 partidas por rival, max_steps = 200
+  contra                     b4: {'gana': 10, 'empate': 0, 'pierde': 0} | acciones 1405, distintas 0 | victorias forzadas vistas 0 (cumplidas a tiempo: 0) | partidas con victoria vista 0 (ganadas 0)
+  contra                cazador: {'gana': 5, 'empate': 0, 'pierde': 5} | acciones 1317, distintas 0 | victorias forzadas vistas 0 (cumplidas a tiempo: 0) | partidas con victoria vista 0 (ganadas 0)
+  contra      g3k7:ens:d10_liga: {'gana': 5, 'empate': 0, 'pierde': 5} | acciones 1586, distintas 0 | victorias forzadas vistas 0 (cumplidas a tiempo: 0) | partidas con victoria vista 0 (ganadas 0)
+
+TOTAL: 4308 acciones, distintas 0 (0.00 %)
+  victorias forzadas vistas 0, cumplidas a tiempo (≤ d o ≤ K pasos) 0; partidas con alguna 0 (ganadas 0)
+  tiempo por acción de la candidata: media 6.5 ms, p99 24.3, máx. 106.8; por encima de 50 ms: 3
+  cortes por tiempo: candidata 3, entrega 0 | errores: candidata 0, entrega 0 | cortes en la búsqueda de la victoria (I1b): 0
+  65 s

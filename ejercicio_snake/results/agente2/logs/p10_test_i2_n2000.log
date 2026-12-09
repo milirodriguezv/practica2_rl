@@ -1,0 +1,4 @@
+(a) fruta arriba, rival lejos: sin I2 0, siempre 0, prudente 0 (esperado 0 en las dos variantes) | horizontes [7, 7, 7]
+(b) fruta junto al rival: sin I2 2, siempre 2, prudente 2 (esperado: prudente = sin I2) | info [(7, False, True, 65), (5, False, True, 65), (5, False, True, 65)]
+invariantes en 2000 transiciones: fallos 0 | I2 actúa: siempre 1736, prudente 865 | acción distinta de la base: siempre 188, prudente 101 | errores 0
+TODO OK

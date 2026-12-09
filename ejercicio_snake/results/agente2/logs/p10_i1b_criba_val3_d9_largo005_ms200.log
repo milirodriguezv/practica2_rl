@@ -1,0 +1,5 @@
+candidata: 12 redes (v9), K = 7 IDEA1=0 IDEA1B=1 | val3, 300 partidas, max_steps = 200
+   contra         g3k7:ens:d9_largo005: gana  48.3 % | empate  0.7 % | pierde  51.0 % | frutas  8.8 / 10.2
+   MEDIA val3: 48.3 % | errores 0
+   cortes por tiempo: 459 (presupuesto 0.05 s)
+   990 s

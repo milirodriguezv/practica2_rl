@@ -1,0 +1,4 @@
+candidata: 12 redes (v9), K = 7 IDEA1=0 IDEA1B=1 | cara, 500 partidas, max_steps = 200
+   contra v9: gana 5.0 % | empate 90.0 % | pierde 5.0 % | frutas 0.5 / 0.5 | errores 0 / v9 0
+   cortes por tiempo: 3852 (presupuesto 0.05 s)
+   5908 s

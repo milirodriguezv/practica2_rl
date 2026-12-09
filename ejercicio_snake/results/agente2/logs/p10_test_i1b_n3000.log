@@ -1,0 +1,10 @@
+1. Fuerza bruta (K = 5): 18000 acciones, 42 con victoria forzada; horizontes distintos de lo esperado: 0
+1. I1b: _gano = fuerza bruta en 18000/18000 acciones
+2. a. rival contra la pared: horizontes v9 [7, 0, 0] / I1 [8, 0, 0] | victoria forzada [True, False, False] | acción v9 0, I1 0, I1b 0 (gana en ≤ 2; mínimo 2) -> OK
+2. b. choque de cabezas, yo más larga: horizontes v9 [7, 7, 7] / I1 [7, 8, 7] | victoria forzada [False, True, False] | acción v9 2, I1 1, I1b 1 (gana en ≤ 2; mínimo 2) -> OK
+2. c. posición inicial (sin victoria): horizontes v9 [7, 7, 7] / I1 [7, 7, 7] | victoria forzada [False, False, False] | acción v9 2, I1 2, I1b 2 (gana en ≤ 0; mínimo 0) -> OK
+3. a. rival contra la pared, I1, entorno real: gano en ≤ 7 pasos en 5/5 ramas -> OK
+3. a. rival contra la pared, I1b, entorno real: gano en ≤ 2 pasos en 5/5 ramas -> OK
+3. b. choque de cabezas, yo más larga, I1, entorno real: gano en ≤ 7 pasos en 5/5 ramas -> OK
+3. b. choque de cabezas, yo más larga, I1b, entorno real: gano en ≤ 2 pasos en 5/5 ramas -> OK
+TODO OK

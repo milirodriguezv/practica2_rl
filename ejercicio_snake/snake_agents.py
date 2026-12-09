@@ -11,7 +11,8 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   2. la red Q (MLP entrenada con DQN) programada en NumPy, sin PyTorch,
   3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
      (agente2/agentes.py) y de las características (agente2/features_duelo.py),
-  4. la búsqueda que mira K jugadas por delante (copia de agente2/busqueda.py, fase G3),
+  4. la búsqueda que mira K jugadas por delante (copia de agente2/busqueda.py, fase G3) y, con el tiempo
+     que sobra, la búsqueda de una victoria forzada (paso 10, I1b),
   5. la memoria de la partida en el duelo: qué serpiente es la nuestra y situaciones ya vistas (bucles),
   6. los agentes de la entrega.
 """
@@ -453,6 +454,48 @@ def horizontes_con_tiempo(obs, candidatos, inicio):
     return mejor
 
 
+#    Victoria forzada (paso 10, I1b). Con el tiempo que sobra tras G3, se busca entre las acciones de
+#    horizonte máximo una que GANE seguro en d jugadas (d = 1, 2, ..., K_BUSQUEDA) haga lo que haga el rival.
+#    Si la hay, se juega la más rápida; si no, o se acaba el tiempo (80 % del presupuesto), se decide igual
+#    que la v9. Pareado: +2,9 puntos de victoria con 200 pasos y +4,7 con 1000 (0 partidas en contra).
+
+def _gano(e, a, d):
+    """True si, jugando 'a' ahora, gano seguro en ≤ d jugadas haga lo que haga el rival.
+    Ganar = el rival muere y yo no, o morimos los dos siendo yo más larga. Solo sí o no: deja de mirar en
+    cuanto el rival tiene una respuesta que no pierde, o yo una acción que gana, así que es barata."""
+    if _limite is not None and time.perf_counter() > _limite:
+        raise _SinTiempo
+    for b in range(3):
+        sig, muero, muere_rival = simular_paso(e, a, b)
+        if muere_rival and (not muero or len(e["cuerpos"][0]) > len(e["cuerpos"][1])):
+            continue                                   # esta respuesta del rival pierde
+        if muero or muere_rival or d == 1:
+            return False                               # muero, empate, o se acaban las jugadas
+        if not any(_gano(sig, a2, d - 1) for a2 in range(3)):
+            return False                               # el rival tiene una respuesta que se salva
+    return True
+
+
+def acciones_ganadoras(obs, candidatos, horizontes_por_candidato, inicio):
+    """Entre las acciones de horizonte máximo de G3, las que ganan seguro en el MENOR número de jugadas d,
+    desde todos los puntos de vista posibles (duda de identidad). [] si no hay o se acaba el tiempo."""
+    global _limite
+    horizonte = [min(h[a] for h in horizontes_por_candidato) for a in range(3)]
+    seguras = [a for a in range(3) if horizonte[a] == max(horizonte) and horizonte[a] > 0]
+    estados = [estado_desde_obs(obs, yo) for yo in candidatos]
+    _limite = inicio + 0.8 * PRESUPUESTO_S       # margen: solo se para DESPUÉS de pasar el límite
+    try:
+        for d in range(1, K_BUSQUEDA + 1):
+            ganadoras = [a for a in seguras if all(_gano(e, a, d) for e in estados)]
+            if ganadoras:
+                return ganadoras
+    except _SinTiempo:
+        pass
+    finally:
+        _limite = None
+    return []
+
+
 # 5. Memoria de la partida en el duelo: identidad y bucles
 #    Identidad. Con la firma oficial snake_agent_2(obs, id) la sabemos: es el id. Con la firma antigua
 #    snake_agent_2(obs, height, width) (se sigue aceptando, por robustez) no se sabe, y se deduce
@@ -593,7 +636,12 @@ def _accion_2(obs, yo=None):
             candidatos = [1]
     q = np.min([q_duelo(obs, yo) for yo in candidatos], axis=0)
     ya_probadas = m["vistas"].setdefault(m["firma"], set())
-    accion = filtro_g3(q, horizontes_con_tiempo(obs, candidatos, inicio), ya_probadas)
+    hs = horizontes_con_tiempo(obs, candidatos, inicio)
+    ganadoras = acciones_ganadoras(obs, candidatos, hs, inicio)
+    if ganadoras:                      # victoria forzada, la más rápida (entre ellas decide Q)
+        accion = int(max(ganadoras, key=lambda a: q[a]))
+    else:
+        accion = filtro_g3(q, hs, ya_probadas)
     ya_probadas.add(accion)
     m["accion"] = accion
     return accion
