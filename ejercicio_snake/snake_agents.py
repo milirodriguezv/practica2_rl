@@ -12,7 +12,8 @@ MISMA carpeta que este archivo (lo escribe utils/exportar_agente.py). Contiene
   3. el agente 2 (duelo): copia de perspectiva (agente2/duelo.py), del análisis por acción
      (agente2/agentes.py) y de las características (agente2/features_duelo.py),
   4. la búsqueda que mira K jugadas por delante (copia de agente2/busqueda.py, fase G3) y, con el tiempo
-     que sobra, la búsqueda de una victoria forzada (paso 10, I1b),
+     que sobra, la búsqueda de una victoria forzada (paso 10, I1b) y la comprobación de la acción elegida
+     con K + 2 jugadas (paso 11, M2),
   5. la memoria de la partida en el duelo: qué serpiente es la nuestra y situaciones ya vistas (bucles),
   6. los agentes de la entrega.
 """
@@ -327,6 +328,12 @@ def features_duelo(obs, yo):
 K_BUSQUEDA = 7          # K máximo. v9: 6 ms por acción de media (≈ 37 ms como máximo); con K = 5, 1,4 ms. K = 1 = filtro G1
 PASOS_K = (1, 3, 5)     # K anteriores de la profundización iterativa (K = 1 siempre se completa: no mira el reloj)
 PRESUPUESTO_S = 0.05    # tiempo máximo de búsqueda por llamada a snake_agent_2, en segundos
+DELTA_TERRITORIO = 0.0  # paso 11, M1: entre acciones de horizonte máximo con Q a menos de esto de la mejor,
+                        # decide el territorio (0 = desactivado: decide solo Q). Descartado (paso 11)
+JUGADAS_EXTRA = 2       # paso 11, M2: comprobar la acción elegida con K_BUSQUEDA + esto (0 = desactivado). Aceptada
+MARGEN_EXTRA_S = 0.015  # M2 solo empieza si quedan al menos estos segundos del presupuesto
+USOS_EXTRA = 0          # decisiones en las que M2 cambió la acción (para las pruebas)
+CORTES_EXTRA = 0        # comprobaciones de M2 cortadas por el tiempo (para las pruebas)
 CORTES = 0              # veces que se acabó el tiempo antes de completar K_BUSQUEDA (para las pruebas)
 _limite = None          # instante (time.perf_counter) en que hay que parar; None = sin límite
 SIN_FRUTA = (-1, -1)
@@ -496,6 +503,62 @@ def acciones_ganadoras(obs, candidatos, horizontes_por_candidato, inicio):
     return []
 
 
+#    Comprobación más lejos (paso 11, M2). Si todas las acciones de horizonte máximo aguantan K jugadas, G3 no
+#    las distingue y decide Q, aunque la elegida caiga en una trampa en la jugada K + 1 o K + 2. Con el
+#    tiempo que sobra, se comprueba SOLO la elegida con K + JUGADAS_EXTRA (pregunta de sí o no, que se corta
+#    en cuanto el rival tiene una respuesta que me mata); si no aguanta, la siguiente por Q. Nunca baja el
+#    horizonte de G3 ni pasa del presupuesto.
+
+def _aguanto(e, a, k):
+    """True si, jugando 'a' ahora, sobrevivo k jugadas haga lo que haga el rival (misma regla de muerte que
+    _f: morir los dos siendo yo más larga es ganar)."""
+    if _limite is not None and time.perf_counter() > _limite:
+        raise _SinTiempo
+    for b in range(3):
+        sig, muero, muere_rival = simular_paso(e, a, b)
+        if muero and muere_rival:
+            if len(e["cuerpos"][0]) > len(e["cuerpos"][1]):
+                continue
+            return False
+        if muero:
+            return False
+        if muere_rival or k == 1:
+            continue
+        if not any(_aguanto(sig, a2, k - 1) for a2 in range(3)):
+            return False
+    return True
+
+
+def comprobar_mas_lejos(obs, candidatos, horizontes_por_candidato, ya_probadas, q, elegida, inicio):
+    """M2. La primera acción (la elegida y después las demás de horizonte máximo, por Q) que aguanta
+    K_BUSQUEDA + JUGADAS_EXTRA jugadas desde todos los puntos de vista. Si se acaba el tiempo comprobando
+    una, se juega esa; si ninguna aguanta, la elegida.
+    Ejemplo (agresivo, semilla 4056, paso 3): con K = 7 las tres dan [7, 7, 7] y Q elige la 2; con K = 9
+    darían [9, 9, 8]: la 2 no aguanta 9 jugadas y M2 juega la siguiente por Q que sí aguanta."""
+    global _limite, USOS_EXTRA, CORTES_EXTRA
+    horizonte = [min(h[a] for h in horizontes_por_candidato) for a in range(3)]
+    if max(horizonte) < K_BUSQUEDA or time.perf_counter() > inicio + PRESUPUESTO_S - MARGEN_EXTRA_S:
+        return elegida                  # ya hay peligro a la vista (decide G3) o no queda tiempo
+    maximas = [a for a in range(3) if horizonte[a] == max(horizonte)]
+    nuevas = [a for a in maximas if a not in ya_probadas]
+    orden = [elegida] + sorted((a for a in (nuevas or maximas) if a != elegida), key=lambda a: -q[a])
+    estados = [estado_desde_obs(obs, yo) for yo in candidatos]
+    _limite = inicio + PRESUPUESTO_S
+    a = elegida
+    try:
+        for a in orden:
+            if all(_aguanto(e, a, K_BUSQUEDA + JUGADAS_EXTRA) for e in estados):
+                USOS_EXTRA += a != elegida
+                return a
+    except _SinTiempo:
+        CORTES_EXTRA += 1
+        USOS_EXTRA += a != elegida
+        return a
+    finally:
+        _limite = None
+    return elegida
+
+
 # 5. Memoria de la partida en el duelo: identidad y bucles
 #    Identidad. Con la firma oficial snake_agent_2(obs, id) la sabemos: es el id. Con la firma antigua
 #    snake_agent_2(obs, height, width) (se sigue aceptando, por robustez) no se sabe, y se deduce
@@ -574,10 +637,68 @@ def candidatos_identidad(obs, yo=None):
 # 6. Agentes de la entrega
 
 # Protección: si algo falla dentro del agente (una observación inesperada, p. ej. la final con una
-# serpiente muerta), se devuelve 1 (recto) en lugar de romper el programa del torneo. ERRORES cuenta
-# cuántas veces ha pasado: nuestras pruebas comprueban que sigue en 0 (así un fallo no queda oculto).
+# serpiente muerta), se devuelve una acción de emergencia en lugar de romper el programa del torneo.
+# ERRORES cuenta cuántas veces ha pasado: nuestras pruebas comprueban que sigue en 0 (así un fallo no
+# queda oculto).
+#    Respuesta de emergencia (paso 11, M0): la primera de recto, izquierda, derecha que no muere en el paso
+#    siguiente, mirando solo obs (sin redes, sin memoria y sin las funciones de arriba, por si el fallo
+#    está en ellas). Si también falla, 1 (recto).
 ACCION_POR_DEFECTO = 1
 ERRORES = 0
+_PASO = ((-1, 0), (0, 1), (1, 0), (0, -1))   # arriba, derecha, abajo, izquierda (como los entornos)
+
+
+def _cuerpo_obs(obs, sufijo):
+    """Celdas del cuerpo (cabeza primero) leídas de obs, sin el relleno de −1."""
+    n = int(obs["length" + sufijo])
+    return [(int(f), int(c)) for f, c in np.asarray(obs["snake_body" + sufijo])[:n]]
+
+
+def _segura(obs, sufijo, accion, ocupadas):
+    """True si la acción no mata en el paso siguiente: dentro del tablero (o dando la vuelta si es periódico),
+    sin pared y fuera de 'ocupadas' (los cuerpos sin sus colas)."""
+    h, w = int(obs["height"]), int(obs["width"])
+    d = (int(obs["direction" + sufijo]) + accion - 1) % 4
+    f = int(obs["head" + sufijo][0]) + _PASO[d][0]
+    c = int(obs["head" + sufijo][1]) + _PASO[d][1]
+    if int(obs.get("periodic", 0)):
+        f, c = f % h, c % w
+    elif not (0 <= f < h and 0 <= c < w):
+        return False
+    if "board_map" in obs and np.asarray(obs["board_map"])[f, c]:
+        return False
+    return (f, c) not in ocupadas
+
+
+def _accion_emergencia_1(obs):
+    """Una serpiente: la primera acción segura (recto, izquierda, derecha); si no hay, 1."""
+    try:
+        ocupadas = set(_cuerpo_obs(obs, "")[:-1])
+        for a in (1, 0, 2):
+            if _segura(obs, "", a, ocupadas):
+                return a
+    except Exception:
+        pass
+    return ACCION_POR_DEFECTO
+
+
+def _accion_emergencia_2(obs, yo=None):
+    """Duelo: la primera acción segura para mi serpiente. Sin id, la primera segura para las dos serpientes
+    posibles o, si no hay, para alguna; si no hay ninguna, 1."""
+    try:
+        cuerpos = [_cuerpo_obs(obs, "_0"), _cuerpo_obs(obs, "_1")]
+        ocupadas = set(cuerpos[0][:-1]) | set(cuerpos[1][:-1])
+        serpientes = [yo] if yo in (0, 1) else [0, 1]
+        seguras = [[a for a in (1, 0, 2) if _segura(obs, f"_{s}", a, ocupadas)] for s in serpientes]
+        for a in (1, 0, 2):
+            if all(a in lista for lista in seguras):
+                return a
+        for a in (1, 0, 2):
+            if any(a in lista for lista in seguras):
+                return a
+    except Exception:
+        pass
+    return ACCION_POR_DEFECTO
 
 
 def _accion_1(obs, height, width):
@@ -593,18 +714,68 @@ def q_duelo(obs, yo):
     return np.mean([valores_q(red, f) for red in REDES_2], axis=0)
 
 
-def filtro_g3(q, horizontes_por_candidato, ya_probadas=()):
+def _distancias_duelo(inicio, e, muros):
+    """BFS desde 'inicio' en el estado e del duelo: {celda: pasos}. 'muros' no se pueden pisar."""
+    h, w = e["h"], e["w"]
+    dist = {inicio: 0}
+    cola = deque([inicio])
+    while cola:
+        r, c = cola.popleft()
+        for dr, dc in DIRS:
+            n = (r + dr, c + dc)
+            if e["periodic"]:
+                n = (n[0] % h, n[1] % w)
+            elif not (0 <= n[0] < h and 0 <= n[1] < w):
+                continue
+            if n not in muros and n not in dist:
+                dist[n] = dist[(r, c)] + 1
+                cola.append(n)
+    return dist
+
+
+def territorio(e, a):
+    """Paso 11, M1. Territorio de la acción 'a' en el PEOR caso de la respuesta del rival: casillas a las
+    que llego estrictamente antes que él (BFS desde las dos cabezas; los cuerpos sin la cola son pared).
+    −1 si alguna respuesta me mata; si el rival muere con todas, el tablero entero.
+    Ejemplo: tras 'a', el rival tiene 3 respuestas que me dejan 16, 13 y 18 casillas -> 13."""
+    peor = None
+    for b in range(3):
+        sig, muero, muere_rival = simular_paso(e, a, b)
+        if muero:
+            return -1
+        if muere_rival:
+            continue
+        muros = set(sig["cuerpos"][0][:-1]) | set(sig["cuerpos"][1][:-1])
+        d_yo = _distancias_duelo(sig["cuerpos"][0][0], sig, muros)
+        d_rival = _distancias_duelo(sig["cuerpos"][1][0], sig, muros)
+        t = sum(1 for celda, d in d_yo.items() if d < d_rival.get(celda, d + 1))
+        peor = t if peor is None else min(peor, t)
+    return e["h"] * e["w"] if peor is None else peor
+
+
+def filtro_g3(q, horizontes_por_candidato, ya_probadas=(), obs=None, candidatos=()):
     """Filtro de seguridad (fase G3; como filtro_g3 de agente2/agentes.py, más el anti-bucle).
     Se quedan las acciones con el horizonte garantizado MÁXIMO y, entre ellas, la de mayor Q. Si todas
     tienen el mismo horizonte (lo normal: ninguna lleva a una trampa forzada en K jugadas), decide la red.
     'horizontes_por_candidato' = una lista con horizontes(obs, yo) para cada serpiente que puedo ser:
     con duda de identidad, el horizonte de cada acción es el PEOR de los dos puntos de vista.
     'ya_probadas' (anti-bucle, paso 4a): acciones ya tomadas en esta misma situación; entre las de
-    horizonte máximo se prefieren las demás (si todas se probaron ya, decide Q). Nunca baja el horizonte."""
+    horizonte máximo se prefieren las demás (si todas se probaron ya, decide Q). Nunca baja el horizonte.
+    Paso 11, M1: si varias de esas acciones tienen la Q casi empatada (a menos de DELTA_TERRITORIO de la
+    mejor), gana la de más territorio (con duda de identidad, el peor de los dos puntos de vista); si
+    empatan en territorio, la de mayor Q."""
     horizonte = [min(h[a] for h in horizontes_por_candidato) for a in range(3)]
     candidatas = [a for a in range(3) if horizonte[a] == max(horizonte)]
     nuevas = [a for a in candidatas if a not in ya_probadas]
-    return int(max(nuevas or candidatas, key=lambda a: q[a]))
+    acciones = nuevas or candidatas
+    if DELTA_TERRITORIO > 0 and obs is not None and len(acciones) > 1:
+        mejor_q = max(q[a] for a in acciones)
+        casi = [a for a in acciones if q[a] >= mejor_q - DELTA_TERRITORIO]
+        if len(casi) > 1:
+            estados = [estado_desde_obs(obs, yo) for yo in candidatos]
+            terr = {a: min(territorio(e, a) for e in estados) for a in casi}
+            return int(max(casi, key=lambda a: (terr[a], q[a])))
+    return int(max(acciones, key=lambda a: q[a]))
 
 
 def _accion_2(obs, yo=None):
@@ -641,7 +812,9 @@ def _accion_2(obs, yo=None):
     if ganadoras:                      # victoria forzada, la más rápida (entre ellas decide Q)
         accion = int(max(ganadoras, key=lambda a: q[a]))
     else:
-        accion = filtro_g3(q, hs, ya_probadas)
+        accion = filtro_g3(q, hs, ya_probadas, obs, candidatos)
+        if JUGADAS_EXTRA:              # M2: ¿la elegida aguanta también K + JUGADAS_EXTRA jugadas?
+            accion = comprobar_mas_lejos(obs, candidatos, hs, ya_probadas, q, accion, inicio)
     ya_probadas.add(accion)
     m["accion"] = accion
     return accion
@@ -670,7 +843,7 @@ def snake_agent_1(obs, *resto, **opciones):
         return _accion_1(obs, int(height), int(width))
     except Exception:
         ERRORES += 1
-        return ACCION_POR_DEFECTO
+        return _accion_emergencia_1(obs)
 
 
 def snake_agent_2(obs, id=None, *resto, **opciones):
@@ -683,7 +856,7 @@ def snake_agent_2(obs, id=None, *resto, **opciones):
     except Exception:
         ERRORES += 1
         _memoria.clear()               # memoria a medias: se empieza de cero en la llamada siguiente
-        return ACCION_POR_DEFECTO
+        return _accion_emergencia_2(obs, _id_serpiente(id))
 
 
 REDES_1 = cargar_redes(1)

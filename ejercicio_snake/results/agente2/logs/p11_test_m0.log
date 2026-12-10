@@ -1,0 +1,18 @@
+1. Error forzado: emergencia (M0) frente a devolver siempre 1
+   duelo emergencia con id contra aleatorio: pasos medios    9.8 | {'gana': 17, 'empate': 2, 'pierde': 1}
+   duelo emergencia con id contra b4       : pasos medios   19.4 | {'gana': 0, 'empate': 0, 'pierde': 20}
+   duelo emergencia sin id contra aleatorio: pasos medios    6.9 | {'gana': 11, 'empate': 9, 'pierde': 0}
+   duelo emergencia sin id contra b4       : pasos medios   23.6 | {'gana': 0, 'empate': 1, 'pierde': 19}
+   agente 1 emergencia (5 tableros): pasos medios  900.0 | choca en 0 de 20
+   ERRORES contados: 18000 (esperado: uno por llamada)
+   duelo siempre 1  con id contra aleatorio: pasos medios    4.8 | {'gana': 1, 'empate': 4, 'pierde': 15}
+   duelo siempre 1  con id contra b4       : pasos medios    3.6 | {'gana': 0, 'empate': 0, 'pierde': 20}
+   duelo siempre 1  sin id contra aleatorio: pasos medios    4.2 | {'gana': 4, 'empate': 1, 'pierde': 15}
+   duelo siempre 1  sin id contra b4       : pasos medios    3.6 | {'gana': 0, 'empate': 0, 'pierde': 20}
+   agente 1 siempre 1  (5 tableros): pasos medios  205.2 | choca en 16 de 20
+   ERRORES contados: 4104 (esperado: uno por llamada)
+2. Sin errores: entrega nueva frente a la de referencia (/private/tmp/claude-501/s/836634516996/scratchpad/ref_af4c72f), mismas observaciones
+   agente 2: 20 partidas, acciones 1152, distintas 0
+   agente 1: 20 partidas, acciones 16965, distintas 0
+   ERRORES: nueva 0, referencia 0
+   RESULTADO: IDÉNTICAS

@@ -1,0 +1,24 @@
+1. JUGADAS_EXTRA = 0 frente a la entrega de referencia (presupuesto 10 s en las dos)
+   acciones 2507, distintas 0, ERRORES 0 / 0
+2. M2 frente a M2 apagada (en sombra, mismo presupuesto en las dos)
+   presupuesto 50 ms, extra 0: acciones 7297, distintas 2 (0.0 %), cambios de M2 0, cortes de M2 0 | tiempo media 10.1 ms, p99 27.4, máx. 143.8 | ERRORES 0
+   presupuesto 50 ms, extra 2: acciones 7595, distintas 42 (0.6 %), cambios de M2 42, cortes de M2 423 | tiempo media 19.9 ms, p99 50.0, máx. 50.1 | ERRORES 0
+   presupuesto 20 ms, extra 0: acciones 7341, distintas 1 (0.0 %), cambios de M2 0, cortes de M2 0 | tiempo media 9.3 ms, p99 20.0, máx. 52.1 | ERRORES 0
+   presupuesto 20 ms, extra 2: acciones 7399, distintas 2 (0.0 %), cambios de M2 2, cortes de M2 46 | tiempo media 10.2 ms, p99 20.0, máx. 88.3 | ERRORES 0
+3. Partidas perdidas de la evaluación externa (presupuesto real)
+Traceback (most recent call last):
+  File "/Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/ejercicio_snake/agente2/test_m2.py", line 48, in <module>
+    import evaluar_rivales as er
+  File "/Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/ejercicio_snake/evaluar_rivales.py", line 16, in <module>
+    from double_snake import TwoSnakeGymEnv
+ModuleNotFoundError: No module named 'double_snake'
+3. Partidas perdidas de la evaluación externa (presupuesto real), repetida tras arreglar la ruta
+   extra 0: agresivo 4056 lado 0: pierde (muero, borde) en 12 pasos, frutas [0, 1], t_max 28.4 ms
+   extra 0: agresivo 4065 lado 1: pierde (muero, borde) en 12 pasos, frutas [0, 1], t_max 27.1 ms
+   extra 0: agresivo 4068 lado 0: pierde (muero, borde) en 12 pasos, frutas [0, 1], t_max 27.4 ms
+   extra 0: goloso 2012 lado 0: pierde (muero, mi_cuerpo) en 41 pasos, frutas [5, 5], t_max 27.4 ms
+   extra 2: agresivo 4056 lado 0: pierde (muero, borde) en 12 pasos, frutas [0, 1], t_max 50.0 ms
+   extra 2: agresivo 4065 lado 1: gana (rival_muere, None) en 46 pasos, frutas [4, 5], t_max 50.0 ms
+   extra 2: agresivo 4068 lado 0: gana (tiempo, None) en 200 pasos, frutas [8, 7], t_max 51.0 ms
+   extra 2: goloso 2012 lado 0: gana (rival_muere, None) en 77 pasos, frutas [10, 7], t_max 50.0 ms
+   ERRORES: 0, cambios de M2 5, cortes de M2 34

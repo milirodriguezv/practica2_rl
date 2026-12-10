@@ -1,0 +1,5 @@
+pareado (/Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/ejercicio_snake): base [todo apagado] / cand [JUGADAS_EXTRA=2] | 300 partidas por rival, max_steps = 200, semillas desde 40000, presupuesto 10.0 s
+     g3:ens:d8_dist_hambre: 300 partidas | base  73.3 % -> cand  81.3 % | discordantes 39 a favor / 15 en contra | diferencia +8.00 ± 4.72 (IC 95 %) | p = 0.001 | frutas 9.7 -> 10.0
+g3:ens:d8_dist_hambre_bucle: 300 partidas | base  64.3 % -> cand  65.3 % | discordantes 40 a favor / 37 en contra | diferencia +1.00 ± 5.74 (IC 95 %) | p = 0.820 | frutas 9.2 -> 9.3
+                     TOTAL: 600 partidas | base  68.8 % -> cand  73.3 % | discordantes 79 a favor / 52 en contra | diferencia +4.50 ± 3.72 (IC 95 %) | p = 0.023 | frutas 9.5 -> 9.7
+   errores: base 0, cand 0 | cortes: base 0, cand 0 | 3204 s

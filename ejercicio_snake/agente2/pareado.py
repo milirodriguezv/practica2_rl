@@ -57,14 +57,15 @@ def crear_rival(nombre, seed):
     return agente_por_nombre(nombre)
 
 
-def version(nombre, interruptores, presupuesto):
-    """Copia de la candidata del paso 10 con los interruptores 'IDEA1B=1,IDEA2=...' ('' = todo apagado)."""
-    mod = cargar_modulo(nombre, DIR_P10)
+def version(nombre, interruptores, presupuesto, carpeta=DIR_P10):
+    """Copia del snake_agents.py de 'carpeta' (por defecto la candidata del paso 10) con los interruptores
+    'IDEA1B=1,IDEA2=...' o 'DELTA_TERRITORIO=0.05' ('' = todo apagado). Valor con punto = decimal."""
+    mod = cargar_modulo(nombre, carpeta)
     mod.PRESUPUESTO_S = presupuesto
     for par in filter(None, interruptores.split(",")):
         clave, valor = par.split("=")
         assert hasattr(mod, clave), f"la candidata no tiene el interruptor {clave}"
-        setattr(mod, clave, int(valor))
+        setattr(mod, clave, float(valor) if "." in valor else int(valor))
     return mod
 
 
@@ -113,6 +114,8 @@ if __name__ == "__main__":
     p.add_argument("--semilla", type=int, default=SEMILLA_TORNEO, help="primera semilla")
     p.add_argument("--presupuesto", type=float, default=10.0, help="segundos por acción (10 = sin cortes)")
     p.add_argument("--nombre", default=None)
+    p.add_argument("--entrega", action="store_true",
+                   help="base y candidata salen del snake_agents.py de la entrega (paso 11), no de candidata_p10")
     p.add_argument("--resumir", nargs="*", help="nombres de resultados guardados que juntar")
     a = p.parse_args()
 
@@ -129,8 +132,9 @@ if __name__ == "__main__":
         sys.exit(0)
 
     torch.set_num_threads(1)
-    base, cand = version("base", a.base, a.presupuesto), version("cand", a.cand, a.presupuesto)
-    print(f"pareado: base [{a.base or 'entrega'}] / cand [{a.cand}] | {a.n} partidas por rival, "
+    carpeta = RAIZ if a.entrega else DIR_P10
+    base, cand = version("base", a.base, a.presupuesto, carpeta), version("cand", a.cand, a.presupuesto, carpeta)
+    print(f"pareado ({carpeta}): base [{a.base or 'todo apagado'}] / cand [{a.cand}] | {a.n} partidas por rival, "
           f"max_steps = {a.max_steps}, semillas desde {a.semilla}, presupuesto {a.presupuesto} s", flush=True)
     t0 = time.time()
     partidas = []

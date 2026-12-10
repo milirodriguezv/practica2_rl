@@ -1,0 +1,8 @@
+1. δ = 0 frente a la entrega de referencia (presupuesto 10 s en las dos)
+   acciones 2507, distintas 0, ERRORES 0 / 0
+2. δ > 0 con el presupuesto real (50 ms), frente a δ = 0 en sombra
+   δ = 0.00: acciones 7330, distintas 0 (0.0 %) | tiempo media 9.9 ms, p99 27.2, máx. 53.0 | ERRORES 0
+   δ = 0.05: acciones 10899, distintas 4039 (37.1 %) | tiempo media 14.7 ms, p99 30.6, máx. 90.5 | ERRORES 0
+   δ = 0.10: acciones 11215, distintas 4323 (38.5 %) | tiempo media 15.2 ms, p99 31.1, máx. 94.4 | ERRORES 0
+3. Territorio en la apertura (semilla 4056, lado 0), primeros pasos de la partida
+   paso 0: territorio por acción [20, 13, 14]

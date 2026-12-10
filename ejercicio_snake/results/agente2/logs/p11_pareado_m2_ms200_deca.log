@@ -1,0 +1,6 @@
+pareado (/Users/milagrosrodriguezventura/Documents/MILI UNIVERSIDAD/Máster en IA/RL/practica2_rl/ejercicio_snake): base [todo apagado] / cand [JUGADAS_EXTRA=2] | 300 partidas por rival, max_steps = 200, semillas desde 40000, presupuesto 10.0 s
+                        v0: 300 partidas | base 100.0 % -> cand 100.0 % | discordantes 0 a favor / 0 en contra | diferencia +0.00 ± 0.00 (IC 95 %) | p = 1.000 | frutas 1.8 -> 1.8
+                 codicioso: 300 partidas | base  96.0 % -> cand  98.0 % | discordantes 10 a favor / 4 en contra | diferencia +2.00 ± 2.44 (IC 95 %) | p = 0.180 | frutas 4.3 -> 4.6
+              aleat_seguro: 300 partidas | base 100.0 % -> cand 100.0 % | discordantes 0 a favor / 0 en contra | diferencia +0.00 ± 0.00 (IC 95 %) | p = 1.000 | frutas 3.3 -> 3.4
+                     TOTAL: 900 partidas | base  98.7 % -> cand  99.3 % | discordantes 10 a favor / 4 en contra | diferencia +0.67 ± 0.81 (IC 95 %) | p = 0.180 | frutas 3.1 -> 3.3
+   errores: base 0, cand 0 | cortes: base 0, cand 0 | 1492 s
