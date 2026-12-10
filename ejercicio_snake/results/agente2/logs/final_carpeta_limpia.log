@@ -1,0 +1,14 @@
+Agente 1: snake_agent_1(obs) frente a la forma antigua (obs, h, w), 5 partidas por tablero
+  8x12                   frutas (obs): [69, 46, 66, 57, 71]  (obs,h,w): [69, 46, 66, 57, 71]  iguales: True
+  6x6                    frutas (obs): [31, 29, 33, 33, 29]  (obs,h,w): [31, 29, 33, 33, 29]  iguales: True
+  15x15                  frutas (obs): [65, 61, 68, 74, 68]  (obs,h,w): [65, 61, 68, 74, 68]  iguales: True
+  15x15 mapa periódico   frutas (obs): [87, 89, 82, 85, 89]  (obs,h,w): [87, 89, 82, 85, 89]  iguales: True
+Agente 2 (8x8, 200 pasos, 10 partidas por prueba)
+  contra sí misma (obs, 0) / (obs, 1)    pasos  1669, siempre int: True, 35.6 ms/paso
+  contra el aleatorio del notebook       pasos    77, siempre int: True, 35.0 ms/paso
+  aleatorio contra ella (lado 1)         pasos    76, siempre int: True, 38.0 ms/paso
+  con id=… por nombre                    pasos    78, siempre int: True, 36.2 ms/paso
+  con id numpy                           pasos    71, siempre int: True, 36.1 ms/paso
+  forma antigua (obs, 8, 8)              pasos    61, siempre int: True, 35.7 ms/paso
+  1000 pasos contra sí misma: 322 pasos, int: True
+ERRORES = 0 | torch importado: False

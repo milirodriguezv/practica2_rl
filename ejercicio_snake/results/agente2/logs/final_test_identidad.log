@@ -1,0 +1,33 @@
+1. Acierto de la identidad (firma oficial, sin id)
+ contra b3, lado 0 y lado 1:
+   pasos: 1763 | identidad resuelta y correcta  98.4 % | duda  1.6 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 4
+   pasos: 1930 | identidad resuelta y correcta  98.7 % | duda  1.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.2, mediana 1, máximo 2
+ contra b4, lado 0 y lado 1:
+   pasos: 2222 | identidad resuelta y correcta  98.7 % | duda  1.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.4, mediana 1, máximo 3
+   pasos: 1921 | identidad resuelta y correcta  98.7 % | duda  1.3 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.2, mediana 1, máximo 2
+ contra b2r, lado 0 y lado 1:
+   pasos: 1075 | identidad resuelta y correcta  95.3 % | duda  4.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.5, mediana 2, máximo 7
+   pasos: 968 | identidad resuelta y correcta  96.1 % | duda  3.9 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.9, mediana 1, máximo 8
+ contra red:c_base_0, lado 0 y lado 1:
+   pasos: 1103 | identidad resuelta y correcta  95.5 % | duda  4.5 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.5, mediana 1, máximo 7
+   pasos: 982 | identidad resuelta y correcta  96.3 % | duda  3.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 1.8, mediana 1, máximo 4
+ contra sí misma (las dos serpientes sin id, mismo módulo):
+   pasos: 6542 | identidad resuelta y correcta  98.3 % | duda  1.7 % | ERRÓNEA 0
+   pasos hasta resolver: media 2.9, mediana 3, máximo 6
+
+2. Victorias: sin id frente a con id (mismas semillas)
+   contra           b3: sin id gana  90.0 % (empate  0.0 %) | con id gana  90.0 % (empate  0.0 %)
+   contra           b4: sin id gana  90.0 % (empate  2.5 %) | con id gana  90.0 % (empate  0.0 %)
+   contra          b2r: sin id gana 100.0 % (empate  0.0 %) | con id gana  97.5 % (empate  0.0 %)
+   contra red:c_base_0: sin id gana  97.5 % (empate  0.0 %) | con id gana 100.0 % (empate  0.0 %)
+
+Errores capturados por la protección de la entrega: 0
+OK: ninguna identidad errónea

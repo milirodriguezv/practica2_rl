@@ -129,12 +129,19 @@ def test_agente_2(lista):
     ok = iguales_f == len(pares)
     ok &= test_pesos(np.stack([snake_agents.features_duelo(o, yo) for o, yo in pares]), agente=2)
     # Acciones
+    # La referencia es G3 sin la victoria forzada (paso 10) ni la comprobación a K + 2 (paso 11): se
+    # apagan las dos solo para esta comparación (esas mejoras cambian ≈ 0,25 % de las acciones a propósito)
     referencia = agente_por_nombre(AGENTE_2_ENTREGA)
+    extra, ganadoras = snake_agents.JUGADAS_EXTRA, snake_agents.acciones_ganadoras
     def sin_memoria(o, yo):
         snake_agents.reiniciar_memoria()      # la política sin memoria (sin anti-bucle) = la referencia
         return snake_agents.snake_agent_2(o, yo)
 
-    iguales = sum(sin_memoria(o, yo) == referencia(o, yo) for o, yo in pares)
+    snake_agents.JUGADAS_EXTRA, snake_agents.acciones_ganadoras = 0, lambda *a, **k: []
+    try:
+        iguales = sum(sin_memoria(o, yo) == referencia(o, yo) for o, yo in pares)
+    finally:
+        snake_agents.JUGADAS_EXTRA, snake_agents.acciones_ganadoras = extra, ganadoras
     tipos_ok = all(type(snake_agents.snake_agent_2(o, yo)) is int for o, yo in pares[:100])
     print(f"3. Agente 2 ({AGENTE_2_ENTREGA}): {iguales}/{len(pares)} acciones idénticas, siempre int: {tipos_ok}")
     return ok and iguales == len(pares) and tipos_ok
