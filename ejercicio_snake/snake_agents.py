@@ -21,10 +21,6 @@ Agente 2 (duelo). En cada paso:
   La búsqueda tiene un presupuesto de tiempo por llamada (PRESUPUESTO_S); si se agota, se decide con lo
   que se haya completado. La red se entrenó sin la búsqueda: la búsqueda solo se usa al jugar.
 
-Firmas: las oficiales son snake_agent_1(obs) y snake_agent_2(obs, id), con id = 0 o 1 (la serpiente que
-controla el agente); el tamaño del tablero se lee de obs. Por robustez se aceptan también las firmas
-(obs, height, width); sin id, el agente 2 deduce qué serpiente es la suya.
-
 Contenido:
   1. características del agente 1
   2. red Q en NumPy y carga de los pesos
